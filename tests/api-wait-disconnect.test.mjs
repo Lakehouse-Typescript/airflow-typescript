@@ -32,6 +32,7 @@ test('disconnecting a DAG run stream stops polling', { timeout: 60_000 }, async 
   } finally {
     controller.abort();
     store.getDagRunRecord = readRun;
+    api.app.server.closeAllConnections();
     await api.close(); await store.close();
   }
 });
