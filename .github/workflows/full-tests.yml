@@ -1,0 +1,38 @@
+name: Full test suite
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: airflow
+          POSTGRES_PASSWORD: airflow
+          POSTGRES_USER: airflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U airflow -d airflow"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.x
+          cache: npm
+      - run: npm ci
+      - name: Run SQLite and PostgreSQL tests
+        run: npm test
+        env:
+          AIRFLOW_TEST_POSTGRES_URL: postgres://airflow:airflow@localhost:5432/airflow
