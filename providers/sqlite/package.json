@@ -1,0 +1,58 @@
+{
+  "name": "airflow-typescript-provider-sqlite",
+  "version": "0.1.0",
+  "description": "SQLite hook for airflow-typescript.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lakehouse-Typescript/airflow-typescript.git",
+    "directory": "providers/sqlite"
+  },
+  "homepage": "https://github.com/Lakehouse-Typescript/airflow-typescript/tree/main/providers/sqlite",
+  "keywords": [
+    "apache-airflow",
+    "airflow-provider",
+    "sqlite",
+    "typescript"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    "./errors": {
+      "types": "./dist/error-catalog.d.ts",
+      "default": "./dist/error-catalog.js"
+    },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "lint": "npm run lint:errors",
+    "lint:errors": "node scripts/check-error-contracts.mjs",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "airflow-typescript": ">=0.1.0",
+    "better-sqlite3": "^13.2.0"
+  },
+  "devDependencies": {
+    "@babel/parser": ">=7.29.21",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^24.19.4",
+    "airflow-typescript": "file:../..",
+    "better-sqlite3": "^13.2.0",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "all": true,
+  "merge-async": true,
+  "src": [
+    "dist",
+    "providers/postgres/dist",
+    "providers/http/dist",
+    "providers/mysql/dist",
+    "providers/mongo/dist",
+    "providers/gcp/dist",
+    "providers/gcs/dist",
+    "providers/bigquery/dist",
+    "providers/redis/dist",
+    "providers/s3/dist",
+    "providers/sqlite/dist",
+    "providers/aws/dist",
+    "providers/sqs/dist",
+    "providers/kafka/dist"
+  ],
+  "include": ["dist/**/*.js", "providers/*/dist/**/*.js"],
+  "exclude": [
+    "**/node_modules/**",
+    "**/*.d.ts",
+    "dist/auth-redirect.js",
+    "dist/external-log.js",
+    "dist/storage/schema.js"
+  ],
+  "reporter": ["text-summary", "json-summary", "lcov"],
+  "reports-dir": "coverage"
+}

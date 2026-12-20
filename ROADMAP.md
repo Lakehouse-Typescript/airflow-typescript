@@ -1,0 +1,189 @@
+# Roadmap
+
+## TypeScript workflow core
+
+- Build and validate DAGs with task dependencies and trigger rules.
+- [x] Add fluent `Dag` authoring with named task inputs, nested TaskGroup references, boolean conditions, labeled branches, and task-reference switch cases.
+- Execute tasks locally with concurrency limits, retries, task context, and XCom.
+- Record task instance and DAG run states with a command line entry point.
+- [x] Manage persisted DAGs from the CLI with run triggering, state inspection, scheduling controls, schedule previews, import errors, and component jobs.
+- [x] Render DAG dependency graphs and clear selected runs with partition-aware selectors and previews from the CLI.
+- [x] Queue bundle reserialization through the DAG processor with previews and completion tracking.
+- [x] Inspect task states and scheduling dependencies, render pinned templates, and clear selected task instances with loop-aware previews from the CLI.
+- [x] Manage pools and variables from the CLI with live pool usage, structured imports, and explicit secret export.
+- [x] Sync and verify teams and their default pools from configured DAG bundles.
+- [x] Encrypt stored Variable values with the configured Fernet key and preserve existing plaintext values during migration.
+- [x] Rotate encrypted metadata with a preview and transactional updates across Variables, connections, task triggers, and connection tests.
+- [x] Mask sensitive Variable values in public API responses and preserve masked fields during updates.
+- [x] Manage connections from the CLI with provider tests, defaults, and secret-aware JSON, YAML, and environment import and export.
+- [x] Check metadata connectivity and migration readiness and apply schema migrations from the CLI.
+- [x] List and inspect assets and materialize their producer DAGs from the CLI using the shared run creation path.
+- [x] Inspect effective configuration, provider metadata, plugins, and plugin import errors from the CLI.
+- [x] Run standalone triggerers with shared leases and configurable capacity, with optional external polling for the scheduler.
+
+## Scheduling and durable state
+
+- [x] Implement timezone-aware cron-trigger, multiple cron-trigger, and cron-data-interval timetables with catchup, plus one-time and continuous schedules.
+- [x] Support the Airflow 3.4 trigger rule set with explicit setup/teardown pairing, scoped setup success checks, and teardown-aware DAG run outcomes.
+- [x] Schedule tasks with previous-run dependencies, downstream completion checks, and first-instance handling across catchup and backfills.
+- [x] Support fail-fast DAG runs with task cancellation, pending-task skipping, and teardown preservation.
+- [x] Apply DAG and task-group default arguments with explicit task overrides and preserve resolved options in serialized definitions.
+- [x] Honor per-DAG and core-configured pause-on-creation settings while preserving saved scheduling state across later parses.
+- [x] Render declared task argument fields from Airflow run context in native and worker execution, including prior-success run dates, task-instance keys, reschedule counts, mapped expansion counts, asset declarations, Python-shaped Airflow macros, optional native expression values, and lazy runtime Variable and Connection lookups through Jinja control flow and includes.
+- [x] Enforce `dagRunTimeoutMs` by failing expired runs, skipping unfinished tasks, and cancelling task workloads.
+- [x] Add Deadline Alerts with queued, logical-date, fixed-time, and average-runtime references; durable per-run delivery state; executor and triggerer callbacks; retries; and pinned-bundle callback execution.
+- [x] Enforce per-attempt `executionTimeoutMs` with retries, a core default, API task-definition output, and Airflow-style process cleanup grace.
+- [x] Add `failTask()` for task failures that end the task without remaining retries, including sensors and worker execution.
+- [x] Honor Airflow core defaults for task retries and retry delay, including environment overrides.
+- [x] Add ordered exception retry policies, custom policy chains, and restart-safe bounded rescheduling.
+- [x] Add numeric exponential retry backoff with stable jitter, task caps, and the configurable core maximum retry delay.
+- Persist DAG definitions, DAG runs, task instances, state events, and XCom records in SQLite and PostgreSQL.
+- [x] Persist pools, enforce pool slots, and schedule tasks by priority weight.
+- [x] Enforce per-DAG active run and per-run task limits, including timetable active-run caps.
+- [x] Add backfill planning, reprocessing policies, concurrency control, and REST lifecycle routes.
+- [x] Expose backfill preview, creation, inspection, and lifecycle controls in the CLI.
+- [x] Persist immutable DAG source bundles and pin scheduled, manual, and backfill runs to bundle and DAG versions.
+- [x] Configure multiple local DAG bundles with team ownership and isolated processing.
+- [x] Add asset definitions, task inlet/outlet events, AND/OR schedules, event batching, and REST event publishing.
+- [x] Persist queued asset events per DAG and event; expose inspection and deletion routes that update scheduler dispatch.
+- [x] Persist asset-scoped JSON state with stable REST routes, task and watcher accessors, and writer attribution.
+- [x] Materialize assets through their unique producer DAG, with partition validation, bundle pinning, and optional DAG draining.
+
+## Airflow service interfaces
+
+- Implement the stable Airflow REST API in phases, beginning with health, DAG, DAG run, task instance inspection, manual run triggering, and pool management.
+- Separate DAG processing, scheduling, API serving, and task execution services.
+- [x] Add a standalone DAG processor service and CLI that persist bundle snapshots, definitions, parse errors, warnings, and asset watcher definitions.
+- [x] Start the scheduler from persisted DAG definitions and dispatch task attempts through pinned bundle workers.
+- [x] Discover and refresh DAGs recursively from a local JavaScript or TypeScript folder, apply Airflow's safe-mode heuristic, honor nested `.airflowignore` glob and regexp patterns, and preserve stale DAG metadata for run history.
+- [x] Discover TypeScript DAG modules and load them in scheduler and isolated task worker processes.
+- [x] Discover opt-in YAML DAGs with schema versions, reusable task templates, explicit Jinja and file values, XCom dependencies, and registered TypeScript bindings in pinned bundles.
+- [x] Bind YAML SQL execution to PostgreSQL, MySQL, and SQLite adapters with parameter binding, transactions, and statement splitting.
+- [x] Add SQL row insertion with column discovery, batch commits, and database-specific replacement.
+- [x] Add YAML SQL truthiness, value, threshold, table, column, and interval quality checks.
+- [x] Add SQL-based YAML branching with Airflow-compatible boolean results and downstream skipping.
+- [x] Add YAML date-time, time-of-day, interval, and wait sensors with triggerer-backed deferral.
+- [x] Add logical-date-based cross-DAG sensors for DAGs, tasks, and task groups with worker and triggerer polling.
+- [x] Add cross-DAG triggering with run configuration, existing-run handling, and resumable state waits.
+- [x] Support YAML SQL sensors with first-cell checks, rescheduling, and triggerer-backed deferral.
+- [x] Support triggerer-backed deferral for YAML HTTP operators and sensors.
+- [x] Preserve task owners in serialized definitions and API responses, and derive DAG owners when the DAG has no explicit owner.
+- [x] Expose Airflow-compatible DAG parsing context to generated DAG modules and set the requested DAG and task during pinned bundle loading.
+- [x] Add Airflow-style pairwise, layered, and cross-downstream dependency helpers for tasks, outputs, and groups.
+- [x] Add branch and short-circuit tasks with task-group roots, shared-join handling, descendant skipping, teardown preservation, and trigger-rule options.
+- [x] Protect API operations with bearer tokens and provide DAG, run, task, pool, backfill, and asset inspection.
+- [x] Expose persisted DAG bundle summaries and file manifests, historical DAG source, and per-DAG version history through the stable API.
+- [x] Pin DAG runs, task instances, and attempts to immutable DAG versions; expose version objects in run and task responses, filter run listings by version number, and resolve clear-to-latest behavior from request, DAG, and core settings.
+- [x] Allow unversioned bundles to refresh unfinished tasks while preserving the definition used by each running attempt.
+- [x] Issue signed DAG file tokens and queue file-scoped reparses through the scheduler.
+- [x] Capture DAG import errors and expose filtered, paginated collection and detail routes.
+- [x] Persist and list DAG warnings for duplicate DAG IDs, runtime-varying values, missing pools, task-group cycles, asset identity conflicts, and overdue pending partitions.
+- [x] Compare stored DAG versions through a bounded experimental diff endpoint.
+- [x] List DAG tags and aggregate per-DAG run state statistics through the stable API.
+- [x] Resolve DAG display names in API serializers while preserving nested user-provided JSON.
+- [x] Reuse versioned task definitions and priority calculations in API responses, and support large task-instance batch filters within database limits.
+- [x] Filter and order DAG collections by tags, owners, names, scheduling state, bundles, assets, favorites, timetable type, import errors, and latest-run state and dates.
+- [x] Persist DAG active, draining, and paused states; expose single, filtered, and bulk REST updates and hold automatic run creation while paused or draining.
+- [x] Return DAG details with asset expressions, owner and template metadata, runtime options, and active-run counts; persist those definition fields through parsing and versioning.
+- [x] Stream DAG-run wait responses as NDJSON with polling, task-result selection, mapped return values, and DAG result task markers.
+- [x] List DAG runs across all DAGs with stable numeric identity; filter GET listings by state, run type, DAG version, dates, partition calendar days, consumed asset, duration, configuration, and identifiers; support offset and forward/backward cursor pagination; and batch listings by state, dates, duration, and configuration.
+- [x] List and inspect persisted DAG task definitions through the stable API.
+- [x] Resolve task-instance extra links through named API-side providers and expose them through the stable API.
+- [x] Report scheduler and triggerer health from durable component heartbeats.
+- [x] Inspect deferred-task, asset-watcher, and async deadline callback triggers with stable IDs, scoped access, and durable logs.
+- [x] List scheduler, triggerer, and DAG-processor heartbeat jobs through the stable API with Airflow date, state, type, host, alive, ordering, and pagination filters.
+- [x] Persist API-action and DAG/task-state audit records; expose event-log details and filtered offset and forward/backward keyset pagination with secret-safe request context.
+- [x] Add core operational metrics with opt-in StatsD UDP export.
+- [x] Add OpenTelemetry export and dimensional metric tags.
+- [x] Add task-scoped XCom collection and mutation routes with mapped-instance selection, slash-containing keys, deserialized reads, and reserved-format validation.
+- [x] Persist HITL requests and responses; expose task-run collections, current details, try history, and response submission through the stable API.
+- [x] Patch DAG runs through single and bulk stable API routes with notes, mutable states, per-action results, worker cancellation, teardown handling, and running-run deletion safeguards.
+- [x] Persist task-attempt snapshots and task output, with mapped try-history and paginated JSON/NDJSON log routes.
+- [x] Resolve external task log URLs through an API provider and expose the stable per-attempt route.
+- [x] List mapped task instances through the stable API with region, time, duration, state, pool, queue, executor, version, try, and map-index filters.
+- [x] List task instances across exact and wildcard DAG-run scopes with stable filters, task-group and loop selectors, DAG team and task metadata patterns, and offset or forward/backward keyset pagination.
+- [x] Batch-list task instances across DAGs and runs with identity, state, time, duration, pool, queue, executor, ordering, and pagination filters.
+- [x] Update task instances through mapped and loop-aware PATCH routes with manual states, notes, update masks, task and timetable scopes, task-wide failed-downstream recovery, and side-effect-free dry-run previews.
+- [x] Apply ordered task-instance bulk update and delete actions with per-action success/error results.
+- [x] Update task groups through loop-aware PATCH and dry-run routes with task notes, dependency scopes, and timetable scopes.
+- [x] Delete individual mapped and loop-scoped task instances with their stored attempts and task-scoped records.
+- [x] Inspect task scheduling dependencies through mapped and regional routes using run-pinned definitions, loop-aware trigger rules, pool slots, DAG-run state, and per-run task limits.
+- [x] Clear task instances with mapped, task-group, dependency, logical-date, exact execution, and whole-expansion selection; store task notes, preserve resumable task state on request, preserve prior tries, and resume runs after worker cancellation acknowledgment.
+- [x] Clear one or many DAG runs with preview-first defaults, failed-only selection, partition selectors, DAG run notes, latest-version task discovery, and task-state preservation.
+- [x] Reset DAG-run partition fields by run ID, partition key, or date window, with preview counts and optional task-instance clearing.
+- [x] Add task-scoped state storage with retry persistence, expiry cleanup, configurable successful-task cleanup, task-client access, and mapped-instance REST operations.
+- [x] Persist Airflow Connections with Fernet-compatible encryption, filtered REST CRUD and bulk actions, masked responses, and environment-first task lookup.
+- [x] Add ordered bulk create, update, and delete actions for Variables with configurable existence behavior.
+- [x] Add ordered bulk create, update, and delete actions for Pools with default-pool safeguards.
+- [x] Add API-side connection tests with stored or complete request forms, masked-secret validation, provider registration, and a built-in PostgreSQL tester.
+- [x] List registered provider metadata and report package and Git versions through the REST API.
+- [x] List Airflow plugin metadata and plugin import errors through stable API routes.
+- [x] Load plugin macro functions from provider configuration into Airflow's `macros.<plugin>.<macro>` template namespace across local, process, and worker execution.
+- [x] Persist API-token-scoped DAG favorites and expose favorite, unfavorite, details, and list filters.
+- [x] Delete DAG-scoped metadata through the stable API with running-task safeguards and bundle import-error cleanup.
+- [x] Expose runtime configuration through JSON and text routes with section filtering and secret masking.
+- [x] Add configurable login and logout redirects with validated same-origin continuation URLs.
+- [x] Add pluggable API authentication managers with per-request authorization and Airflow token issuance.
+- [x] Advertise provider-configured CLI login methods through public discovery metadata.
+- [x] Add Airflow-style delta trigger and data-interval timetables with elapsed and calendar durations.
+- [x] Read standard Airflow database, API server, scheduler, and core rerun-version environment settings, including bare cron timetable selection.
+- [x] Support DAG display names and core-configured consecutive-failure auto-pause thresholds.
+
+## Execution and integrations
+
+- [x] Add worker protocols for local processes and leased distributed workers with retryable heartbeats and task API requests.
+- [x] Add provider connection tests through synchronous and worker-dispatched REST routes, including queue routing and success-only connection commits.
+- [x] Route task workloads and task-instance history by task queue, with queue-selective workers.
+- [x] Route task attempts, remote workloads, and connection tests by named executor and queue.
+- [x] Resolve team-scoped executors for task attempts and callbacks.
+- [x] Create provider-owned default Connections through the REST API.
+- [x] Run task attempts in isolated local processes from their pinned DAG bundle.
+- [x] Proxy live XCom reads and writes through workload-scoped worker API calls.
+- [x] Add task-client Variables, Connections, and locator-aware XCom reads and
+  writes, including prior-date reads, metadata-backed storage, and workload-scoped
+  execution API access.
+- [x] Add dynamic task mapping with `partial`, `expand`, `expandKwargs`, mapped-index task instances, and XCom collection.
+- [x] Combine and transform mapping inputs with chained `map`, `zip`, `zipLongest`, and `concat` expressions in downstream workers.
+- [x] Map task groups over named or keyword inputs with depth-first scheduling, index-scoped XComs, and persisted re-expansion.
+- [x] Add post-execution mapped-task labels with `mapIndexTemplate`, task-argument templates, mutable context variables, persisted history, and API filtering and sorting.
+- [x] Persist rendered task fields per attempt with configurable masking and size limits, including isolated workers and task instance API responses.
+- [x] Resolve dynamic Variable and Connection references in templates and included files.
+- [x] Add Bash tasks with templated commands, scripts, environments, output processing, exit policies, and process-group cancellation.
+- [x] Add Bash sensors with templated commands and environments, readiness exit codes, retries, timeouts, and rescheduling.
+- [x] Mask accessed sensitive values in task console and Bash output, with task-scoped custom masks and a configurable minimum length.
+- [x] Add DAG-defined Jinja macros and filters to local and pinned-bundle task rendering.
+- [x] Render mapped-task labels with DAG-defined macros and filters from pinned bundles.
+- [x] Add bounded TaskGroup loops with pinned `until` gates, iteration-scoped XCom, persisted trajectories, and loop-aware task clearing.
+- [x] Add local sensor tasks with `poke` and `reschedule` modes, timeout handling, soft-fail, backoff, and XCom results.
+- [x] Add external task sensors and markers with date selection, recursive cross-DAG clear previews, and per-DAG permissions.
+- [x] Add `LatestOnlyOperator` with timetable-window selection and direct-downstream branching in YAML and TypeScript.
+- [x] Expose time sensors through TypeScript factories with shared YAML behavior and deferral options.
+- [x] Add DAG and task Params with JSON Schema validation, DAG-run configuration overrides, and task context values.
+- [x] Add nested task groups with prefixed task IDs, boundary dependencies, and serialized group metadata.
+- [x] Add `AssetOrTimeSchedule` and `AssetAndTimeSchedule` with persisted event consumption.
+- [x] Add asset aliases for runtime outputs, task inlets, schedules, and persisted event consumption.
+- [x] Add partition keys and dates to DAG runs, cron partition schedules, runtime partition outputs, and partitioned asset schedules.
+- [x] Add temporal partition mappers for hour, day, week, month, quarter, and year keys.
+- [x] Add rollup and fan-out partition mappers, wait policies, windows, and durable pending partition runs.
+- [x] Add asset watchers backed by triggerer events.
+- [x] Add deferrable tasks and triggerer-backed execution with persisted trigger events and task resumption.
+- [x] Run async deadline callbacks in standalone triggerers from pinned DAG bundles.
+- [x] Support sensor deferrals and resume them with saved XCom values and trigger events.
+- [x] Restore custom timetables and nested partition mappers through registered JSON factories.
+- [x] Add `context.requestInput()` with durable `awaiting_input`, JSON Schema response validation, assigned respondents, timeout defaults, and request history.
+- [x] Add task execution, success, failure, retry, and execution-skip callbacks, plus DAG success and failure callbacks.
+- [x] Run task and DAG lifecycle callbacks from pinned bundles through process and Execution API workers.
+- [x] Evaluate custom retry policies from pinned bundles through process and Execution API workers.
+- [x] Add a modular PostgreSQL provider with connection-aware queries and managed client lifetimes.
+- [x] Add an HTTP provider with connection-based URLs, Basic authentication, headers, Fetch requests, and connection testing.
+- [x] Add a MySQL provider with parameterized queries, Unix socket and TLS configuration, managed connections, and connection testing.
+- [x] Add a MongoDB provider with Airflow-style connection options, scoped driver helpers, reusable clients, and connection testing.
+- [x] Add a Google Cloud Storage provider with ADC, Airflow connection credentials, quota project and impersonation support, object helpers, native client access, and connection testing.
+- [x] Share Google Cloud connection credential parsing, quota project handling, and service-account impersonation across Google Cloud providers.
+- [x] Add a BigQuery provider with Standard SQL helpers, native client access, Airflow connection defaults, shared Google Cloud authentication, and dry-run connection testing.
+- [x] Add a Redis provider with standalone and cluster connections, database selection, TLS configuration, and connection testing.
+- [x] Add an S3 provider with AWS connection credentials, object operations, paginated listing, and connection testing.
+- [x] Add a SQLite provider with parameterized queries, scoped connections, file modes, and connection testing.
+- [x] Add an Amazon SQS provider with queue operations, message handling, and shared AWS connection settings.
+- [x] Add a Kafka provider with producer, consumer, and admin helpers, SASL/TLS configuration, and connection testing.
+- Grow an extensible provider system for common databases, queues, object stores, and cloud services.
