@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DagDirectorySource, ProcessTaskRunner, TaskWorkerService } from '../dist/index.js';
 import { encodeExecutionPayload } from '../dist/executor/execution-api.js';
+import { keepEventLoopAliveForTest } from './helpers/keep-event-loop-alive.mjs';
 
 test('cancellation during a chunked result upload reports the cancelled workload', { timeout: 15_000 }, async () => {
+  const releaseKeepAlive = keepEventLoopAliveForTest();
   const originalFetch = globalThis.fetch;
   const load = DagDirectorySource.prototype.loadVersion;
   const run = ProcessTaskRunner.prototype.run;
@@ -51,6 +53,7 @@ test('cancellation during a chunked result upload reports the cancelled workload
     assert.deepEqual(results, [{ token: 'Bearer second', body: { state: 'cancelled', result_payload: '' } }]);
     assert.deepEqual(errors, []);
   } finally {
+    releaseKeepAlive();
     await worker?.stop();
     globalThis.fetch = originalFetch;
     DagDirectorySource.prototype.loadVersion = load;

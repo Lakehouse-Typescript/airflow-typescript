@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import test from 'node:test';
 import { TaskWorkerService } from '../dist/index.js';
 import { decodeExecutionPayload } from '../dist/executor/execution-api.js';
+import { keepEventLoopAliveForTest } from './helpers/keep-event-loop-alive.mjs';
 
 const json = (response, body) => {
   response.writeHead(200, { 'content-type': 'application/json' });
@@ -35,6 +36,7 @@ const claim = (workload, leaseDurationMs = 60_000) => ({
 for (const mode of ['rotated', 'cancelled']) {
   test(`a result in flight follows a ${mode} lease`, { timeout: 15_000 }, async () => {
     const originalFetch = globalThis.fetch;
+    const releaseKeepAlive = keepEventLoopAliveForTest();
     const results = [], errors = [];
     let claimed = false, pendingResult, completed;
     const finished = new Promise((resolve) => { completed = resolve; });
@@ -79,6 +81,7 @@ for (const mode of ['rotated', 'cancelled']) {
       }
       assert.deepEqual(errors, []);
     } finally {
+      releaseKeepAlive();
       await worker.stop();
       globalThis.fetch = originalFetch;
     }

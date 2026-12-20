@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSqliteMetadataStore, DAG, LocalExecutor, task } from '../dist/index.js';
+import { keepEventLoopAliveForTest } from './helpers/keep-event-loop-alive.mjs';
 
 for (const persisted of [false, true]) {
   test(`DAG timeout stops active work and records unscheduled tasks (${persisted ? 'stored' : 'local'})`,
     { timeout: 20_000 }, async () => {
       const store = persisted ? createSqliteMetadataStore(':memory:') : null;
+      const releaseKeepAlive = keepEventLoopAliveForTest();
       let started = false, stopped = false;
       const running = task('running', async ({ signal }) => {
         started = true;
@@ -28,6 +30,9 @@ for (const persisted of [false, true]) {
         assert.equal(states.downstream, 'skipped');
         assert.equal(states.final, 'skipped');
         if (store) assert.equal((await store.getDagRun(dag.dagId, 'run')).state, 'failed');
-      } finally { await store?.close(); }
+      } finally {
+        releaseKeepAlive();
+        await store?.close();
+      }
     });
 }

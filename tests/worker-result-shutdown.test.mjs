@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { TaskWorkerService } from '../dist/index.js';
+import { keepEventLoopAliveForTest } from './helpers/keep-event-loop-alive.mjs';
 
 function deferred() {
   let resolve, reject;
@@ -19,6 +20,7 @@ for (const cancelled of [false, true]) {
   test(`shutdown requeues a ${cancelled ? 'cancelled' : 'completed'} workload while its result is in flight`, {
     timeout: 10_000,
   }, async () => {
+    const releaseKeepAlive = keepEventLoopAliveForTest();
     const originalFetch = globalThis.fetch;
     const resultStarted = deferred();
     const resultFailure = deferred();
@@ -67,6 +69,7 @@ for (const cancelled of [false, true]) {
       assert.deepEqual(releases, [cancelled ? 'Bearer second' : 'Bearer first']);
       assert.ok(metrics.includes('worker.workloads.requeued'));
     } finally {
+      releaseKeepAlive();
       resultFailure.resolve(new Response(null, { status: 204 }));
       await worker.stop();
       globalThis.fetch = originalFetch;
