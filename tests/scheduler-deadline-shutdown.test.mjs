@@ -4,6 +4,7 @@ import {
   createSqliteMetadataStore, DAG, DeadlineAlert, DeadlineReference, LocalExecutor,
   SchedulerService, SyncCallback, task,
 } from '../dist/index.js';
+import { keepEventLoopAliveForTest } from './helpers/keep-event-loop-alive.mjs';
 
 function deferred() {
   let resolve;
@@ -72,6 +73,7 @@ for (const outcome of ['shutdown', 'lease_lost']) {
 }
 
 test('a deadline callback stops when its heartbeat loses the lease', { timeout: 15_000 }, async (t) => {
+  const releaseKeepAlive = keepEventLoopAliveForTest();
   const store = createSqliteMetadataStore(':memory:');
   const started = deferred(), aborted = deferred();
   const errors = [];
@@ -110,12 +112,14 @@ test('a deadline callback stops when its heartbeat loses the lease', { timeout: 
     assert.equal(deadline.state, 'running');
     assert.deepEqual(errors, []);
   } finally {
+    releaseKeepAlive();
     await scheduler.stop();
     await store.close();
   }
 });
 
 test('a deadline callback renews its lease before completing', { timeout: 15_000 }, async (t) => {
+  const releaseKeepAlive = keepEventLoopAliveForTest();
   const store = createSqliteMetadataStore(':memory:');
   const renewed = deferred(), resume = deferred();
   const errors = [];
@@ -153,6 +157,7 @@ test('a deadline callback renews its lease before completing', { timeout: 15_000
     assert.equal((await deadline()).state, 'delivered');
     assert.deepEqual(errors, []);
   } finally {
+    releaseKeepAlive();
     resume.resolve();
     await scheduler.stop();
     await store.close();
