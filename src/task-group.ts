@@ -393,7 +393,7 @@ export class TaskGroup<T = unknown> implements TaskGroupDependency {
     return this;
   }
 
-  /** @internal Checks that the group can be attached to a DAG. */
+  /** Checks that the group can be attached to a DAG. */
   assertAvailableForDag(): void {
     if (this.#dagId !== null) {
       throw new Error(`TaskGroup "${this.groupId}" is already part of DAG "${this.#dagId}".`);

@@ -14,7 +14,6 @@ export interface TemporalPartitionMapperOptions {
   readonly maxDownstreamKeys?: number;
 }
 
-/** @internal */
 export interface DateParts {
   readonly year: number;
   readonly month: number;

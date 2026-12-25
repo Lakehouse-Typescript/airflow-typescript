@@ -50,9 +50,11 @@
   "devDependencies": {
     "@babel/parser": ">=7.29.21",
     "@types/node": "^24.19.4",
-    "@types/pg": "^8.23.1",
     "airflow-typescript": "file:../..",
     "pg": "^8.23.1",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@types/pg": ">=8.0.0"
   }
 }
