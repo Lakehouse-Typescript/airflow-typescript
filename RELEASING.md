@@ -50,4 +50,4 @@ npm publish --workspace=airflow-typescript-provider-sqs --access public
 ```
 
 Create a GitHub release tag such as `v0.1.0` after the npm packages are
-available. Use the matching section in `CHANGELOG.md` for the release notes.
+available.

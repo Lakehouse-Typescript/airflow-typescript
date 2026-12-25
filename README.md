@@ -6,7 +6,7 @@ Node.js 22.15.0+ · [`npm install airflow-typescript`][lh-pkg] ·
 Define workflows in TypeScript and run dependency-aware tasks with retries,
 task context, XCom values, and observable DAG and task states.
 
-[Quick start](#quick-start) · [Development](#development) · [Release process](RELEASING.md) · [License](LICENSE)
+[Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/airflow-typescript/blob/main/FEATURES.md) · [Development](#development) · [Release process](RELEASING.md) · [License](LICENSE)
 
 ## Quick start
 

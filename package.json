@@ -48,8 +48,7 @@
     "!dist/**/*.map",
     "README.md",
     "ROADMAP.md",
-    "LICENSE",
-    "CHANGELOG.md"
+    "LICENSE"
   ],
   "exports": {
     "./errors": {
