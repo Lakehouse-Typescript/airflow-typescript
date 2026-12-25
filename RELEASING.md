@@ -48,6 +48,3 @@ npm publish --workspace=airflow-typescript-provider-bigquery --access public
 npm publish --workspace=airflow-typescript-provider-s3 --access public
 npm publish --workspace=airflow-typescript-provider-sqs --access public
 ```
-
-Create a GitHub release tag such as `v0.1.0` after the npm packages are
-available.
