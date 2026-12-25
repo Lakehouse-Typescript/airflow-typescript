@@ -1,6 +1,6 @@
 {
   "name": "airflow-typescript-provider-aws",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Share AWS connection settings across the S3 and SQS providers for airflow-typescript.",
   "bugs": {
     "url": "https://github.com/Lakehouse-Typescript/airflow-typescript/issues"

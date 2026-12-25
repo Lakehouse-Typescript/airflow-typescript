@@ -129,7 +129,7 @@ export const sqsConnectionProvider: ConnectionProvider = Object.freeze({
   name: 'sqs',
   airflowProvider: Object.freeze({
     packageName: 'airflow-typescript-provider-sqs', name: 'Amazon SQS',
-    description: 'SQS hook for airflow-typescript.', version: '0.1.0', documentationUrl: null,
+    description: 'SQS hook for airflow-typescript.', version: '0.2.0', documentationUrl: null,
   }),
 });
 

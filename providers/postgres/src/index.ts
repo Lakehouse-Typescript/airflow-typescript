@@ -10,7 +10,7 @@ export const postgresConnectionProvider: ConnectionProvider = Object.freeze({
     packageName: 'airflow-typescript-provider-postgres',
     name: 'PostgreSQL',
     description: 'PostgreSQL hook for airflow-typescript.',
-    version: '0.1.0',
+    version: '0.2.0',
     documentationUrl: null,
   }),
   defaultConnections: Object.freeze([

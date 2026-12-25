@@ -1,6 +1,6 @@
 {
   "name": "airflow-typescript-provider-sqs",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Send, receive, and acknowledge Amazon SQS messages from airflow-typescript tasks.",
   "bugs": {
     "url": "https://github.com/Lakehouse-Typescript/airflow-typescript/issues"

@@ -203,7 +203,7 @@ export const s3ConnectionProvider: ConnectionProvider = Object.freeze({
     packageName: 'airflow-typescript-provider-s3',
     name: 'Amazon S3',
     description: 'S3 hook for airflow-typescript.',
-    version: '0.1.0',
+    version: '0.2.0',
     documentationUrl: null,
   }),
   defaultConnections: Object.freeze([

@@ -1,6 +1,6 @@
 {
   "name": "airflow-typescript-provider-kafka",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Publish and consume Apache Kafka messages from airflow-typescript tasks.",
   "bugs": {
     "url": "https://github.com/Lakehouse-Typescript/airflow-typescript/issues"

@@ -1,6 +1,6 @@
 {
   "name": "airflow-typescript-provider-gcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Share Google Cloud credentials across BigQuery and Cloud Storage providers for airflow-typescript.",
   "bugs": {
     "url": "https://github.com/Lakehouse-Typescript/airflow-typescript/issues"

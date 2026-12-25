@@ -1,6 +1,6 @@
 {
   "name": "airflow-typescript-provider-gcs",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Read and write Google Cloud Storage objects from airflow-typescript tasks.",
   "bugs": {
     "url": "https://github.com/Lakehouse-Typescript/airflow-typescript/issues"

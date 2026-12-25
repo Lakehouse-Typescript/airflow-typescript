@@ -65,7 +65,7 @@ export const awsConnectionProvider: ConnectionProvider = Object.freeze({
     packageName: 'airflow-typescript-provider-aws',
     name: 'Amazon Web Services',
     description: 'Shared AWS connection support for airflow-typescript.',
-    version: '0.1.0',
+    version: '0.2.0',
     documentationUrl: null,
   }),
   defaultConnections: Object.freeze([Object.freeze({ connectionId: DEFAULT_AWS_CONN_ID, connType: 'aws' })]),
