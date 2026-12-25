@@ -77,7 +77,7 @@ export { createPollingSensorTrigger, deferrableSensor } from './deferrable-senso
 export type { DeferrableSensorPoke, PollingSensorTriggerPoke } from './deferrable-sensor.js';
 export { TaskMappingExpression } from './mapping-expression.js';
 export type { MappingExpressionDefinition, MappingSource, MappingTransform } from './mapping-expression.js';
-export { Dag, DagBranch, DagCondition, DagTaskGroup } from './dag-authoring.js';
+export { DagBuilder, DagBranch, DagCondition, DagTaskGroup } from './dag-authoring.js';
 export type {
   DagSpec,
   DagTaskFactory,

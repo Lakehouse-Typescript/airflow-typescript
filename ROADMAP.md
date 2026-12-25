@@ -3,7 +3,7 @@
 ## TypeScript workflow core
 
 - Build and validate DAGs with task dependencies and trigger rules.
-- [x] Add fluent `Dag` authoring with named task inputs, nested TaskGroup references, boolean conditions, labeled branches, and task-reference switch cases.
+- [x] Add fluent `DagBuilder` authoring with named task inputs, nested TaskGroup references, boolean conditions, labeled branches, and task-reference switch cases.
 - Execute tasks locally with concurrency limits, retries, task context, and XCom.
 - Record task instance and DAG run states with a command line entry point.
 - [x] Manage persisted DAGs from the CLI with run triggering, state inspection, scheduling controls, schedule previews, import errors, and component jobs.

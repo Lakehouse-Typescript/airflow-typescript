@@ -431,7 +431,7 @@ function isFunctionLikeNode(node: RuntimeNode): boolean {
 
 function isDagConstructor(callee: RuntimeNode): boolean {
   const name = getExpressionName(callee)?.split('.').at(-1);
-  return name !== undefined && (name === 'DAG' || name === 'Dag' || name.endsWith('DAG') || name.endsWith('Dag'));
+  return name !== undefined && (name === 'DAG' || name === 'DagBuilder' || name.endsWith('DAG') || name.endsWith('Dag'));
 }
 
 function isTaskConstructor(callee: RuntimeNode): boolean {

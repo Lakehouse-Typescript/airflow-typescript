@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { chain, Dag, DAG, task, taskGroup } from '../dist/index.js';
+import { chain, DagBuilder, DAG, task, taskGroup } from '../dist/index.js';
 import { deserializeDAGDefinition } from '../dist/dag-serialization.js';
 
 test('DAGs reject group join collisions and nested loops', () => {
@@ -22,7 +22,7 @@ test('serialized task and group identities must agree', () => {
 });
 
 test('fluent groups can be chained and conditions use distinct branches', () => {
-  const builder = new Dag('branches');
+  const builder = new DagBuilder('branches');
   assert.throws(() => builder.taskGroup('bad.group'), /only letters/);
   assert.throws(() => builder.taskGroup(''), /only letters/);
   const group = builder.taskGroup('group');

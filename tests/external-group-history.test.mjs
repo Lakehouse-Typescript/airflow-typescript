@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import test from 'node:test';
-import { createPostgresMetadataStore, createSqliteMetadataStore, Dag, LocalExecutor } from '../dist/index.js';
+import { createPostgresMetadataStore, createSqliteMetadataStore, DagBuilder, LocalExecutor } from '../dist/index.js';
 
 for (const dialect of ['sqlite', 'postgres']) {
   test(`${dialect} resolves external groups using each run's pinned definition`, {
@@ -12,7 +12,7 @@ for (const dialect of ['sqlite', 'postgres']) {
     const dagId = 'external_groups_' + randomUUID();
     const dates = [1, 2].map((day) => `2026-01-0${day}T00:00:00.000Z`);
     const make = (version) => {
-      const builder = new Dag(dagId);
+      const builder = new DagBuilder(dagId);
       const group = builder.taskGroup('outer');
       group.task('direct', () => version)();
       group.taskGroup('inner').task('work' + version, () => version)();

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Dag, mappedTaskGroup, Task, task, taskGroup } from '../dist/index.js';
+import { DagBuilder, mappedTaskGroup, Task, task, taskGroup } from '../dist/index.js';
 import { MAPPED_GROUP_ARGUMENTS } from '../dist/mapped-group-input.js';
 
 test('task construction validates teardown and restored runtime settings', () => {
@@ -16,7 +16,7 @@ test('task construction validates teardown and restored runtime settings', () =>
 });
 
 test('fluent task factories and conditions validate their inputs and branches', () => {
-  const dag = new Dag('branches');
+  const dag = new DagBuilder('branches');
   assert.throws(() => dag.task('bad.id', () => 1), /only letters/i);
   const factory = dag.task('plain', () => 1);
   assert.throws(() => factory(null), /inputs must be an object/i);

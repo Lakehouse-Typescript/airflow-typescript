@@ -740,7 +740,7 @@ airflow-ts dag-processor ./dags --bundle-name analytics-dags --team-name analyti
 
 ## Fluent task authoring
 
-Use `Dag` to declare tasks as factories, pass task outputs as named inputs, and
+Start with `new DagBuilder(dagId)` to declare tasks as factories, pass task outputs as named inputs, and
 wire conditional cases by task reference. `build()` returns the immutable
 `DAG` consumed by the scheduler and executors.
 Named handlers supply their task IDs; anonymous handlers take `taskId` in
@@ -748,9 +748,9 @@ options. Input references create dependency edges and resolve from XCom when
 the task runs.
 
 ```ts
-import { Dag, Label } from 'airflow-typescript';
+import { DagBuilder, Label } from 'airflow-typescript';
 
-const orders = new Dag('orders', { schedule: '@daily' });
+const orders = new DagBuilder('orders', { schedule: '@daily' });
 const extract = orders.task('extract', async () => [12, 18, 25]);
 const loaded = orders.task('load', async ({ rows }: { rows: number[] }) => rows.length);
 const empty = orders.task('report_empty', async () => 'No orders arrived.');
@@ -782,14 +782,14 @@ case. `switch` handlers return a task reference, and each `.case(task)` adds a
 candidate. The selected case runs, and unselected named cases are skipped;
 downstream tasks follow their own trigger rules.
 
-`Dag.taskGroup()` returns a group reference with the same task factory methods.
+`DagBuilder.taskGroup()` returns a group reference with the same task factory methods.
 Nested groups keep their qualified IDs, inherit group defaults, and can be used
 as dependency nodes with `before` and `after`.
 
 ```ts
-import { Dag } from 'airflow-typescript';
+import { DagBuilder } from 'airflow-typescript';
 
-const groupedOrders = new Dag('grouped_orders');
+const groupedOrders = new DagBuilder('grouped_orders');
 const staging = groupedOrders.taskGroup('staging');
 const stageRows = staging.task('stage_rows', async () => [12, 18, 25])();
 const checks = staging.taskGroup('checks');
@@ -1817,7 +1817,7 @@ available in serialized DAG definitions. `uiColor`, `uiFgColor`, and
 nested groups; child group defaults override inherited values, and explicit
 task options override group defaults.
 
-Set `defaultArgs` on a `DAG` or `Dag` to provide defaults for every task.
+Set `defaultArgs` on a `DAG` or `DagBuilder` to provide defaults for every task.
 Group defaults override DAG defaults, and task options take precedence over both.
 For example, use `defaultArgs: { retries: 2, retryDelayMs: 1000 }` to share a
 retry policy across the DAG.

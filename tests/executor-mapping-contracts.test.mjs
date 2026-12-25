@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import test from 'node:test';
-import { createSqliteMetadataStore, Dag, DAG, LocalExecutor, task } from '../dist/index.js';
+import { createSqliteMetadataStore, DagBuilder, DAG, LocalExecutor, task } from '../dist/index.js';
 
 test('direct mapping accepts objects and reports invalid keyword inputs', async () => {
   const source = task('source', () => ({ first: 1, second: 2 }));
@@ -23,7 +23,7 @@ test('direct mapping accepts objects and reports invalid keyword inputs', async 
 
 test('conditions validate their return values and allow an absent else branch', async () => {
   for (const value of [false, true, 42]) {
-    const builder = new Dag('condition_contract');
+    const builder = new DagBuilder('condition_contract');
     const condition = builder.if(() => value, { taskId: 'condition' });
     const yes = builder.task('yes', () => 1)();
     condition.then(yes);
@@ -40,7 +40,7 @@ test('conditions validate their return values and allow an absent else branch', 
 });
 
 test('switches reject declared DAG tasks outside their cases', async () => {
-  const builder = new Dag('switch_contract');
+  const builder = new DagBuilder('switch_contract');
   const selected = builder.task('selected', () => 1)();
   const other = builder.task('other', () => 2)();
   builder.switch(() => other, { taskId: 'switch' }).case(selected);

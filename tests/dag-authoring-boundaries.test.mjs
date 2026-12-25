@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { asset, AssetWatcher, Dag, DAG, eventTrigger, PartitionedAssetTimetable, task, taskGroup } from '../dist/index.js';
+import { asset, AssetWatcher, DagBuilder, DAG, eventTrigger, PartitionedAssetTimetable, task, taskGroup } from '../dist/index.js';
 
 test('DAG schedules validate batching, watcher definitions and timetable limits', () => {
   const first = asset('test://orders');
@@ -63,7 +63,7 @@ test('task cloning preserves dependencies and setup relationships', () => {
 });
 
 test('fluent authoring validates group IDs and branch references', () => {
-  const builder = new Dag('authoring');
+  const builder = new DagBuilder('authoring');
   assert.throws(() => builder.taskGroup('x'.repeat(201)), /200 characters/);
   const group = builder.taskGroup('group');
   const child = group.task('work', () => 1)();
@@ -77,7 +77,7 @@ test('fluent authoring validates group IDs and branch references', () => {
 });
 
 test('task factories validate inputs and condition branches', () => {
-  const builder = new Dag('inputs');
+  const builder = new DagBuilder('inputs');
   assert.throws(() => builder.if(function check() { return true; }, null), /inputs must be an object/);
   const noInputs = builder.task('no_inputs', () => 1);
   assert.throws(() => noInputs(null), /inputs must be an object/);

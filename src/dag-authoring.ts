@@ -38,7 +38,7 @@ type DagTaskReference = Task<unknown> | TaskOutput<unknown>;
 type DagTaskHandler<TArgs extends void | object, TReturn> =
   (args: TArgs) => TReturn | Promise<TReturn>;
 
-export class Dag {
+export class DagBuilder {
   readonly dagId: string;
   readonly spec: DagSpec;
 
@@ -88,7 +88,7 @@ export class Dag {
       ? handlerOrOptions as DagTaskHandler<TArgs, TReturn>
       : taskIdOrHandler;
     if (typeof handler !== 'function') {
-      throw new TypeError('Dag.task requires a task handler.');
+      throw new TypeError('DagBuilder.task requires a task handler.');
     }
     const taskOptions = typeof taskIdOrHandler === 'string'
       ? options ?? {}
@@ -110,10 +110,10 @@ export class Dag {
       }
       const state = this.#factories.get(factoryTaskId);
       if (state === undefined) {
-        throw new Error(`Task factory "${factoryTaskId}" does not belong to Dag "${this.dagId}".`);
+        throw new Error(`Task factory "${factoryTaskId}" does not belong to DagBuilder "${this.dagId}".`);
       }
       if (state.called) {
-        throw new Error(`Task factory "${factoryTaskId}" of Dag "${this.dagId}" can only be called once.`);
+        throw new Error(`Task factory "${factoryTaskId}" of DagBuilder "${this.dagId}" can only be called once.`);
       }
       const createTask = () => this.#createTask(
           taskId,
@@ -166,7 +166,7 @@ export class Dag {
   ): DagCondition {
     this.assertBuilding();
     if (typeof handler !== 'function') {
-      throw new TypeError('Dag.if requires a condition handler.');
+      throw new TypeError('DagBuilder.if requires a condition handler.');
     }
     const hasInputs = maybeOptions !== undefined || handler.length > 0 ||
       (inputsOrOptions !== undefined && !looksLikeDagTaskOptions(inputsOrOptions));
@@ -199,7 +199,7 @@ export class Dag {
   ): DagBranch {
     this.assertBuilding();
     if (typeof handler !== 'function') {
-      throw new TypeError('Dag.switch requires a task-reference handler.');
+      throw new TypeError('DagBuilder.switch requires a task-reference handler.');
     }
     const hasInputs = maybeOptions !== undefined || handler.length > 0 ||
       (inputsOrOptions !== undefined && !looksLikeDagTaskOptions(inputsOrOptions));
@@ -214,7 +214,7 @@ export class Dag {
           throw new TypeError(`Switch task "${taskId}" must return a task from one of its cases.`);
         }
         if (this.#tasksById.get(selected.taskId) !== selected) {
-          throw new TypeError(`Switch task "${taskId}" returned a task from another Dag.`);
+          throw new TypeError(`Switch task "${taskId}" returned a task from another DagBuilder.`);
         }
         return selected.taskId;
       },
@@ -235,7 +235,7 @@ export class Dag {
     }
     for (const [taskId, factory] of this.#factories) {
       if (!factory.called) {
-        throw new Error(`Task factory "${taskId}" of Dag "${this.dagId}" was never called.`);
+        throw new Error(`Task factory "${taskId}" of DagBuilder "${this.dagId}" was never called.`);
       }
     }
     for (const condition of this.#conditions) {
@@ -252,7 +252,7 @@ export class Dag {
   assertOwnTask(task: Task<unknown>, role: string): Task<unknown> {
     this.assertBuilding();
     if (this.#tasksById.get(task.taskId) !== task) {
-      throw new TypeError(`${role} "${task.taskId}" must belong to Dag "${this.dagId}".`);
+      throw new TypeError(`${role} "${task.taskId}" must belong to DagBuilder "${this.dagId}".`);
     }
     return task;
   }
@@ -265,7 +265,7 @@ export class Dag {
   /** @internal */
   assertBuilding(): void {
     if (this.#builtDag !== null) {
-      throw new Error(`Dag "${this.dagId}" has already been built.`);
+      throw new Error(`DagBuilder "${this.dagId}" has already been built.`);
     }
   }
 
@@ -316,14 +316,14 @@ export class Dag {
 
   #assertUnusedTaskId(taskId: string, allowReservedTaskId = false): void {
     if (this.#tasksById.has(taskId) || (!allowReservedTaskId && this.#factories.has(taskId))) {
-      throw new TypeError(`Task ID "${taskId}" is already declared in Dag "${this.dagId}".`);
+      throw new TypeError(`Task ID "${taskId}" is already declared in DagBuilder "${this.dagId}".`);
     }
   }
 }
 
 export class DagTaskGroup implements TaskGroupDependency {
   constructor(
-    private readonly dag: Dag,
+    private readonly dag: DagBuilder,
     private readonly getGroup: () => TaskGroup<unknown>,
   ) {}
 
@@ -450,7 +450,7 @@ export class DagCondition {
   #whenTrueTaskId: string | null = null;
   #whenFalseTaskId: string | null = null;
 
-  constructor(private readonly dag: Dag, task: Task<boolean>) {
+  constructor(private readonly dag: DagBuilder, task: Task<boolean>) {
     this.task = task;
   }
 
@@ -522,7 +522,7 @@ export class DagBranch {
   readonly task: Task<string>;
   readonly #targetTaskIds: string[] = [];
 
-  constructor(private readonly dag: Dag, task: Task<string>) {
+  constructor(private readonly dag: DagBuilder, task: Task<string>) {
     this.task = task;
   }
 
@@ -565,11 +565,11 @@ function resolveTaskId(
 ): string {
   const optionTaskId = 'taskId' in options ? options.taskId : undefined;
   if (explicitTaskId !== null && optionTaskId !== undefined && explicitTaskId !== optionTaskId) {
-    throw new TypeError('A task ID in Dag.task arguments must match options.taskId.');
+    throw new TypeError('A task ID in DagBuilder.task arguments must match options.taskId.');
   }
   const taskId = explicitTaskId ?? optionTaskId ?? handler.name.trim();
   if (typeof taskId !== 'string' || taskId.length === 0) {
-    throw new TypeError('An anonymous Dag task handler needs options.taskId.');
+    throw new TypeError('An anonymous DagBuilder task handler needs options.taskId.');
   }
   validateIdentifier('Task ID', taskId);
   validateDagAuthoringId('Task ID', taskId);
@@ -617,7 +617,7 @@ function collectTaskReferences(value: unknown): readonly DagTaskReference[] {
     }
     if (Array.isArray(current)) {
       if (active.has(current)) {
-        throw new TypeError('Dag task inputs cannot contain circular values.');
+        throw new TypeError('DagBuilder task inputs cannot contain circular values.');
       }
       active.add(current);
       try {
@@ -629,7 +629,7 @@ function collectTaskReferences(value: unknown): readonly DagTaskReference[] {
     }
     if (isPlainRecord(current)) {
       if (active.has(current)) {
-        throw new TypeError('Dag task inputs cannot contain circular values.');
+        throw new TypeError('DagBuilder task inputs cannot contain circular values.');
       }
       active.add(current);
       try {

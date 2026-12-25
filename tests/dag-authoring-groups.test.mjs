@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createSqliteMetadataStore, Dag, Label, LocalExecutor } from '../dist/index.js';
+import { createSqliteMetadataStore, DagBuilder, Label, LocalExecutor } from '../dist/index.js';
 
 test('fluent groups expose their metadata and connect nested tasks', async () => {
-  const builder = new Dag('group_metadata');
+  const builder = new DagBuilder('group_metadata');
   const start = builder.task('start', () => 1)();
   const group = builder.taskGroup('outer', {
     tooltip: 'Reports', uiColor: '#123456', uiFgColor: '#ffffff', displayName: 'Reports',
@@ -43,7 +43,7 @@ test('fluent groups expose their metadata and connect nested tasks', async () =>
 });
 
 test('fluent branches and task factories validate their inputs', () => {
-  const builder = new Dag('validation');
+  const builder = new DagBuilder('validation');
   assert.throws(() => builder.task('bad', null), /handler/);
   assert.throws(() => builder.if(null), /condition handler/);
   assert.throws(() => builder.switch(null), /task-reference handler/);
@@ -67,7 +67,7 @@ test('fluent branches and task factories validate their inputs', () => {
 });
 
 test('labeled dependencies resolve fluent task groups', async () => {
-  const builder = new Dag('labeled_fluent_groups');
+  const builder = new DagBuilder('labeled_fluent_groups');
   const first = builder.taskGroup('first');
   first.task('work', () => 1)();
   const second = builder.taskGroup('second');

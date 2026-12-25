@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createSqliteMetadataStore, Dag, LocalExecutor } from '../dist/index.js';
+import { createSqliteMetadataStore, DagBuilder, LocalExecutor } from '../dist/index.js';
 import { buildDagVersionDiff } from '../dist/dag-version-diff.js';
 
 test('fluent DAGs resolve nested task outputs, groups and conditional branches', async () => {
   for (const selected of [true, false]) {
     const store = createSqliteMetadataStore(':memory:');
     try {
-      const builder = new Dag('fluent_' + selected);
+      const builder = new DagBuilder('fluent_' + selected);
       const source = builder.task('source', () => ({ value: 3 }))();
       const group = builder.taskGroup('compute', { tooltip: 'Compute values' });
       const double = group.task('double', ({ values }) => values[0] * 2)({ values: [source.output] });
@@ -34,7 +34,7 @@ test('fluent DAGs resolve nested task outputs, groups and conditional branches',
 test('switches select declared tasks and reject foreign results', async () => {
   const store = createSqliteMetadataStore(':memory:');
   try {
-    const builder = new Dag('switching');
+    const builder = new DagBuilder('switching');
     const a = builder.task('a', () => 'A')();
     const b = builder.task('b', () => 'B')();
     const branch = builder.switch(() => b, { taskId: 'choose' });
@@ -43,19 +43,19 @@ test('switches select declared tasks and reject foreign results', async () => {
     const result = await new LocalExecutor({ metadataStore: store }).run(builder.build(), { runId: 'run' });
     assert.equal(result.taskInstances.find((item) => item.taskId === 'a').state, 'skipped');
     assert.equal(result.taskInstances.find((item) => item.taskId === 'b').result, 'B');
-    const other = new Dag('other');
+    const other = new DagBuilder('other');
     const foreign = other.task('foreign', () => 1)();
-    const invalid = new Dag('invalid_switch');
+    const invalid = new DagBuilder('invalid_switch');
     const target = invalid.task('target', () => 1)();
     invalid.switch(() => foreign, { taskId: 'choose' }).case(target);
     const failed = await new LocalExecutor({ metadataStore: store }).run(invalid.build(), { runId: 'run' });
     assert.equal(failed.dagRun.state, 'failed');
-    assert.match(failed.taskInstances.find((item) => item.taskId === 'choose').error.message, /another Dag/);
+    assert.match(failed.taskInstances.find((item) => item.taskId === 'choose').error.message, /another DagBuilder/);
   } finally { await store.close(); }
 });
 
 test('fluent DAG validation catches incomplete factories, branches and circular inputs', () => {
-  const builder = new Dag('validation');
+  const builder = new DagBuilder('validation');
   const factory = builder.task('one', () => 1);
   assert.throws(() => builder.build(), /never called/);
   const one = factory();
@@ -73,7 +73,7 @@ test('fluent DAG validation catches incomplete factories, branches and circular 
   assert.throws(() => builder.build(), /no true branch/);
   condition.then(one);
   assert.throws(() => condition.else(one), /same task/);
-  const foreign = new Dag('foreign').task('other', () => 1)();
+  const foreign = new DagBuilder('foreign').task('other', () => 1)();
   assert.throws(() => condition.else(foreign), /must belong/);
   const branch = builder.switch(() => one, { taskId: 'switch' });
   assert.throws(() => builder.build(), /no cases/);

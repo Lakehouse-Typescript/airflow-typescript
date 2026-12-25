@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Dag, DAG, LocalExecutor, task, taskGroup } from '../dist/index.js';
+import { DagBuilder, DAG, LocalExecutor, task, taskGroup } from '../dist/index.js';
 import { deserializeDAGDefinition } from '../dist/dag-serialization.js';
 
 test('DAG defaults flow through groups and explicit task options', async () => {
@@ -32,7 +32,7 @@ test('DAG defaults flow through groups and explicit task options', async () => {
 });
 
 test('fluent DAG tasks inherit defaults and explicit options win', () => {
-  const builder = new Dag('fluent_defaults', { defaultArgs: { retries: 4, waitForDownstream: true } });
+  const builder = new DagBuilder('fluent_defaults', { defaultArgs: { retries: 4, waitForDownstream: true } });
   const inherited = builder.task('inherited', () => 1)();
   const explicit = builder.task('explicit', () => 2, { retries: 1, waitForDownstream: false })();
   builder.build();

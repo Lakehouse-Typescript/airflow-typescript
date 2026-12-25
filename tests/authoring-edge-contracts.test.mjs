@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Dag, DAG, Label, LocalExecutor, task, taskGroup } from '../dist/index.js';
+import { DagBuilder, DAG, Label, LocalExecutor, task, taskGroup } from '../dist/index.js';
 
 test('DAG authoring rejects nested loops and external dependencies', () => {
   assert.throws(() => taskGroup('outer', () => {
@@ -18,7 +18,7 @@ test('DAG authoring rejects nested loops and external dependencies', () => {
 });
 
 test('fluent inputs and branches report invalid references', async () => {
-  const builder = new Dag('authoring_edges');
+  const builder = new DagBuilder('authoring_edges');
   assert.throws(() => builder.taskGroup('group.with.dot'), /only letters/);
   const input = builder.task('input', ({ value }) => value);
   const circular = [];
