@@ -1,5 +1,13 @@
 # Amazon SQS provider
 
+Node.js 22.15+ · [Core quick start](https://github.com/Lakehouse-Typescript/airflow-typescript#quick-start) · [All providers](https://github.com/Lakehouse-Typescript/airflow-typescript#add-a-provider) · [npm](https://www.npmjs.com/package/airflow-typescript-provider-sqs)
+
+The provider shares connection settings with `airflow-typescript-provider-aws`. npm installs that peer automatically.
+
+```sh
+npm install airflow-typescript airflow-typescript-provider-sqs
+```
+
 The `airflow-typescript-provider-sqs` package provides `SqsHook` for sending,
 receiving, and acknowledging queue messages from tasks.
 

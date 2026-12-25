@@ -1,5 +1,13 @@
 # Google BigQuery provider
 
+Node.js 22.15+ · [Core quick start](https://github.com/Lakehouse-Typescript/airflow-typescript#quick-start) · [All providers](https://github.com/Lakehouse-Typescript/airflow-typescript#add-a-provider) · [npm](https://www.npmjs.com/package/airflow-typescript-provider-bigquery)
+
+The provider shares connection settings with `airflow-typescript-provider-gcp`. npm installs that peer automatically.
+
+```sh
+npm install airflow-typescript airflow-typescript-provider-bigquery
+```
+
 The `airflow-typescript-provider-bigquery` package provides `BigQueryHook` for
 running queries with the official Google Cloud Node.js client. It supports
 Application Default Credentials (ADC), Airflow Google Cloud connections,

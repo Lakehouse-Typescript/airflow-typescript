@@ -12,6 +12,16 @@ import type {
 } from '@platformatic/kafka';
 import type { ConnectionOptions as TLSConnectionOptions } from 'node:tls';
 
+// The Kafka registry uses Node's fetch dispatcher. With lib.dom enabled,
+// @types/node leaves RequestInit to the DOM, which omits that option.
+type KafkaFetchOptions = typeof globalThis extends { onmessage: unknown }
+  ? Pick<import('undici-types').RequestInit, 'dispatcher'>
+  : {};
+
+declare global {
+  interface RequestInit extends KafkaFetchOptions {}
+}
+
 const DEFAULT_KAFKA_CONN_ID = 'kafka_default';
 const DEFAULT_KAFKA_PORT = 9092;
 const DEFAULT_CLIENT_ID = 'airflow-typescript';

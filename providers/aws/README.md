@@ -1,5 +1,11 @@
 # AWS connection support
 
+Node.js 22.15+ · [Core quick start](https://github.com/Lakehouse-Typescript/airflow-typescript#quick-start) · [All providers](https://github.com/Lakehouse-Typescript/airflow-typescript#add-a-provider) · [npm](https://www.npmjs.com/package/airflow-typescript-provider-aws)
+
+```sh
+npm install airflow-typescript airflow-typescript-provider-aws
+```
+
 The `airflow-typescript-provider-aws` package supplies shared AWS connection
 settings for the S3 and SQS providers. It also exports `awsConnectionProvider`
 for the `aws_default` connection and AWS credential testing.

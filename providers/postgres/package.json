@@ -1,11 +1,14 @@
 {
   "name": "airflow-typescript-provider-postgres",
   "version": "0.1.0",
-  "description": "PostgreSQL hook for airflow-typescript.",
+  "description": "Run PostgreSQL queries from airflow-typescript tasks.",
+  "bugs": {
+    "url": "https://github.com/Lakehouse-Typescript/airflow-typescript/issues"
+  },
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Lakehouse-Typescript/airflow-typescript.git",
+    "url": "git+https://github.com/Lakehouse-Typescript/airflow-typescript.git",
     "directory": "providers/postgres"
   },
   "homepage": "https://github.com/Lakehouse-Typescript/airflow-typescript/tree/main/providers/postgres",
@@ -13,7 +16,8 @@
     "apache-airflow",
     "airflow-provider",
     "postgresql",
-    "typescript"
+    "typescript",
+    "postgres"
   ],
   "type": "module",
   "sideEffects": false,
@@ -39,7 +43,7 @@
     "lint": "npm run lint:errors",
     "lint:errors": "node scripts/check-error-contracts.mjs",
     "build": "npm run clean && tsc -p tsconfig.json",
-    "prepack": "npm run build",
+    "prepack": "npm run build -- --sourceMap false --inlineSources false",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

@@ -1,5 +1,11 @@
 # Apache Kafka provider
 
+Node.js 22.22+ or 24.6+ · [Core quick start](https://github.com/Lakehouse-Typescript/airflow-typescript#quick-start) · [All providers](https://github.com/Lakehouse-Typescript/airflow-typescript#add-a-provider) · [npm](https://www.npmjs.com/package/airflow-typescript-provider-kafka)
+
+```sh
+npm install airflow-typescript airflow-typescript-provider-kafka
+```
+
 The `airflow-typescript-provider-kafka` package provides `KafkaHook` for
 publishing Kafka messages and managing producer, consumer, and admin clients.
 It uses `@platformatic/kafka`, a pure TypeScript client with promise-based

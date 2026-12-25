@@ -1,5 +1,11 @@
 # Redis provider
 
+Node.js 22.15+ · [Core quick start](https://github.com/Lakehouse-Typescript/airflow-typescript#quick-start) · [All providers](https://github.com/Lakehouse-Typescript/airflow-typescript#add-a-provider) · [npm](https://www.npmjs.com/package/airflow-typescript-provider-redis)
+
+```sh
+npm install airflow-typescript airflow-typescript-provider-redis
+```
+
 The `airflow-typescript-provider-redis` package provides `RedisHook` for tasks
 that work with a Redis connection.
 

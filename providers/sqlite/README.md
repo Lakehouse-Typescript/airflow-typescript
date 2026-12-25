@@ -1,5 +1,11 @@
 # SQLite provider
 
+Node.js 22.15+ · [Core quick start](https://github.com/Lakehouse-Typescript/airflow-typescript#quick-start) · [All providers](https://github.com/Lakehouse-Typescript/airflow-typescript#add-a-provider) · [npm](https://www.npmjs.com/package/airflow-typescript-provider-sqlite)
+
+```sh
+npm install airflow-typescript airflow-typescript-provider-sqlite
+```
+
 The `airflow-typescript-provider-sqlite` package provides `SqliteHook` for
 parameterized SQLite queries from tasks.
 

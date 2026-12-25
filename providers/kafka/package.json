@@ -1,11 +1,14 @@
 {
   "name": "airflow-typescript-provider-kafka",
   "version": "0.1.0",
-  "description": "Apache Kafka hook for airflow-typescript.",
+  "description": "Publish and consume Apache Kafka messages from airflow-typescript tasks.",
+  "bugs": {
+    "url": "https://github.com/Lakehouse-Typescript/airflow-typescript/issues"
+  },
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Lakehouse-Typescript/airflow-typescript.git",
+    "url": "git+https://github.com/Lakehouse-Typescript/airflow-typescript.git",
     "directory": "providers/kafka"
   },
   "homepage": "https://github.com/Lakehouse-Typescript/airflow-typescript/tree/main/providers/kafka",
@@ -13,7 +16,8 @@
     "apache-airflow",
     "airflow-provider",
     "apache-kafka",
-    "typescript"
+    "typescript",
+    "kafka"
   ],
   "type": "module",
   "sideEffects": false,
@@ -39,7 +43,7 @@
     "lint": "npm run lint:errors",
     "lint:errors": "node scripts/check-error-contracts.mjs",
     "build": "npm run clean && tsc -p tsconfig.json",
-    "prepack": "npm run build",
+    "prepack": "npm run build -- --sourceMap false --inlineSources false",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
@@ -53,5 +57,9 @@
     "airflow-typescript": "file:../..",
     "@platformatic/kafka": "^2.22.0",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@types/debug": "^4.1.13",
+    "undici-types": ">=7.24.0"
   }
 }

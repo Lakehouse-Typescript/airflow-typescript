@@ -1,5 +1,11 @@
 # PostgreSQL provider
 
+Node.js 22.15+ · [Core quick start](https://github.com/Lakehouse-Typescript/airflow-typescript#quick-start) · [All providers](https://github.com/Lakehouse-Typescript/airflow-typescript#add-a-provider) · [npm](https://www.npmjs.com/package/airflow-typescript-provider-postgres)
+
+```sh
+npm install airflow-typescript airflow-typescript-provider-postgres
+```
+
 The `airflow-typescript-provider-postgres` package provides `PostgresHook` for
 tasks that use a PostgreSQL connection stored through Airflow's task client.
 

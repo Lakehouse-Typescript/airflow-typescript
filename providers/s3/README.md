@@ -1,5 +1,13 @@
 # S3 provider
 
+Node.js 22.15+ · [Core quick start](https://github.com/Lakehouse-Typescript/airflow-typescript#quick-start) · [All providers](https://github.com/Lakehouse-Typescript/airflow-typescript#add-a-provider) · [npm](https://www.npmjs.com/package/airflow-typescript-provider-s3)
+
+The provider shares connection settings with `airflow-typescript-provider-aws`. npm installs that peer automatically.
+
+```sh
+npm install airflow-typescript airflow-typescript-provider-s3
+```
+
 The `airflow-typescript-provider-s3` package provides `S3Hook` for reading,
 writing, listing, and managing objects in Amazon S3 and S3-compatible services.
 

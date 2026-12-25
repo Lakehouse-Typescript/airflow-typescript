@@ -1,5 +1,11 @@
 # HTTP provider
 
+Node.js 22.15+ · [Core quick start](https://github.com/Lakehouse-Typescript/airflow-typescript#quick-start) · [All providers](https://github.com/Lakehouse-Typescript/airflow-typescript#add-a-provider) · [npm](https://www.npmjs.com/package/airflow-typescript-provider-http)
+
+```sh
+npm install airflow-typescript airflow-typescript-provider-http
+```
+
 The `airflow-typescript-provider-http` package provides `HttpHook` for tasks
 that call HTTP services through the task client.
 

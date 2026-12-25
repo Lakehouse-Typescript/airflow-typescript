@@ -1,11 +1,22 @@
 # airflow-typescript
 
+Node.js 22.15.0+ · [`npm install airflow-typescript`][lh-pkg] ·
+[Ecosystem][lh-hub]
+
 Define workflows in TypeScript and run dependency-aware tasks with retries,
 task context, XCom values, and observable DAG and task states.
 
 [Quick start](#quick-start) · [Development](#development) · [Release process](RELEASING.md) · [License](LICENSE)
 
 ## Quick start
+
+In a new directory, run `npm install airflow-typescript`. Save the code as
+`example.mts` and run `node --experimental-strip-types example.mts`.
+The DAG prints `success` and the states of the `extract` and `total` tasks.
+
+Later snippets show individual DAG definitions and configuration options.
+Use them in the indicated DAG or configuration file with the imports and
+connections for that section.
 
 ```ts
 import { DAG, LocalExecutor, task } from 'airflow-typescript';
@@ -28,6 +39,21 @@ const result = await new LocalExecutor({ maxConcurrency: 4 }).run(orders);
 console.log(result.dagRun.state);
 console.log(result.taskInstances.map(({ taskId, state }) => ({ taskId, state })));
 ```
+
+### Add a provider
+
+The DAG above runs with the core package alone. Install a provider in each
+environment that loads its hooks. For example, a SQLite task uses
+`npm install airflow-typescript airflow-typescript-provider-sqlite`.
+
+| Task | Provider guides |
+| --- | --- |
+| Query a database | [SQLite](providers/sqlite/README.md), [PostgreSQL](providers/postgres/README.md), [MySQL](providers/mysql/README.md), [MongoDB](providers/mongo/README.md) |
+| Exchange messages or cache results | [Kafka](providers/kafka/README.md), [Redis](providers/redis/README.md), [SQS](providers/sqs/README.md) |
+| Access cloud data | [S3](providers/s3/README.md), [Cloud Storage](providers/gcs/README.md), [BigQuery](providers/bigquery/README.md) |
+| Configure shared connections | [AWS](providers/aws/README.md), [Google Cloud](providers/gcp/README.md), [HTTP](providers/http/README.md) |
+
+### Task callbacks
 
 Tasks support `onExecuteCallback`, `onSuccessCallback`, `onFailureCallback`,
 `onRetryCallback`, and `onSkippedCallback`. DAGs support `onSuccessCallback` and
@@ -1220,7 +1246,12 @@ is included in remote workloads and can be used with `worker --executor`.
 ```js
 import { ExecutionApiTaskRunner, getAirflowTeamConfigEnvironmentValue } from 'airflow-typescript';
 
-const setting = (key) => getAirflowTeamConfigEnvironmentValue('analytics', 'execution_api', key);
+/** @param {string} key */
+function setting(key) {
+  const value = getAirflowTeamConfigEnvironmentValue('analytics', 'execution_api', key);
+  if (!value) throw new Error(`Set the analytics execution API setting ${key}`);
+  return value;
+}
 
 export const taskRunners = {
   'analytics::warehouse': new ExecutionApiTaskRunner({
@@ -3645,3 +3676,6 @@ check. The suite applies metadata migrations to that database.
 The public TypeScript API follows Airflow 3's Task SDK model for DAG and task authorship and uses Airflow 3 timetable semantics for scheduling. See the official [public interface](https://airflow.apache.org/docs/apache-airflow/stable/public-airflow-interface.html), [timetable guide](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/timetable.html), [Task SDK](https://airflow.apache.org/docs/task-sdk/stable/index.html), and [REST API](https://airflow.apache.org/docs/apache-airflow/stable/stable-rest-api-ref.html) references.
 
 See the [roadmap](ROADMAP.md) for the platform milestones.
+
+[lh-pkg]: https://www.npmjs.com/package/airflow-typescript
+[lh-hub]: https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs

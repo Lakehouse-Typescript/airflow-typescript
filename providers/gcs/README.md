@@ -1,5 +1,13 @@
 # Google Cloud Storage provider
 
+Node.js 22.15+ · [Core quick start](https://github.com/Lakehouse-Typescript/airflow-typescript#quick-start) · [All providers](https://github.com/Lakehouse-Typescript/airflow-typescript#add-a-provider) · [npm](https://www.npmjs.com/package/airflow-typescript-provider-gcs)
+
+The provider shares connection settings with `airflow-typescript-provider-gcp`. npm installs that peer automatically.
+
+```sh
+npm install airflow-typescript airflow-typescript-provider-gcs
+```
+
 The `airflow-typescript-provider-gcs` package provides `GCSHook` for working
 with Google Cloud Storage through the official Node.js client. It supports
 Application Default Credentials (ADC), Airflow Google Cloud connections, and

@@ -1,5 +1,11 @@
 # MongoDB provider
 
+Node.js 22.15+ · [Core quick start](https://github.com/Lakehouse-Typescript/airflow-typescript#quick-start) · [All providers](https://github.com/Lakehouse-Typescript/airflow-typescript#add-a-provider) · [npm](https://www.npmjs.com/package/airflow-typescript-provider-mongo)
+
+```sh
+npm install airflow-typescript airflow-typescript-provider-mongo
+```
+
 The airflow-typescript MongoDB package provides MongoHook for connecting to
 MongoDB through an Airflow connection. It exposes the official MongoDB Node.js
 driver so tasks can use its database, collection, transaction, aggregation, and

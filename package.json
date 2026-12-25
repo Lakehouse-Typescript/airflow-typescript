@@ -16,19 +16,24 @@
     "providers/sqs",
     "providers/kafka"
   ],
-  "description": "A TypeScript workflow orchestration platform with Airflow 3 scheduling, metadata, and REST API support.",
+  "description": "Define, schedule, and run Airflow workflows in TypeScript with task dependencies and retries.",
+  "bugs": {
+    "url": "https://github.com/Lakehouse-Typescript/airflow-typescript/issues"
+  },
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Lakehouse-Typescript/airflow-typescript.git"
+    "url": "git+https://github.com/Lakehouse-Typescript/airflow-typescript.git"
   },
-  "homepage": "https://github.com/Lakehouse-Typescript/airflow-typescript#readme",
+  "homepage": "https://github.com/Lakehouse-Typescript/airflow-typescript",
   "keywords": [
     "apache-airflow",
     "workflow-orchestration",
     "typescript",
     "dag",
-    "scheduler"
+    "scheduler",
+    "airflow",
+    "workflows"
   ],
   "type": "module",
   "sideEffects": false,
@@ -40,6 +45,7 @@
   },
   "files": [
     "dist/",
+    "!dist/**/*.map",
     "README.md",
     "ROADMAP.md",
     "LICENSE",
@@ -61,8 +67,9 @@
     "test": "npm run build && node --test --test-concurrency=4 tests/*.test.mjs",
     "coverage": "npm run build && node scripts/coverage.mjs",
     "coverage:check": "node scripts/check-coverage.mjs",
-    "build": "npm run build:core && npm run build --workspace=airflow-typescript-provider-postgres && npm run build --workspace=airflow-typescript-provider-http && npm run build --workspace=airflow-typescript-provider-mysql && npm run build --workspace=airflow-typescript-provider-mongo && npm run build --workspace=airflow-typescript-provider-gcp && npm run build --workspace=airflow-typescript-provider-gcs && npm run build --workspace=airflow-typescript-provider-bigquery && npm run build --workspace=airflow-typescript-provider-redis && npm run build --workspace=airflow-typescript-provider-aws && npm run build --workspace=airflow-typescript-provider-s3 && npm run build --workspace=airflow-typescript-provider-sqs && npm run build --workspace=airflow-typescript-provider-kafka && npm run build --workspace=airflow-typescript-provider-sqlite",
-    "prepack": "npm run build",
+    "build": "npm run build:core && npm run build:providers",
+    "build:providers": "npm run build --workspace=airflow-typescript-provider-postgres && npm run build --workspace=airflow-typescript-provider-http && npm run build --workspace=airflow-typescript-provider-mysql && npm run build --workspace=airflow-typescript-provider-mongo && npm run build --workspace=airflow-typescript-provider-gcp && npm run build --workspace=airflow-typescript-provider-gcs && npm run build --workspace=airflow-typescript-provider-bigquery && npm run build --workspace=airflow-typescript-provider-redis && npm run build --workspace=airflow-typescript-provider-aws && npm run build --workspace=airflow-typescript-provider-s3 && npm run build --workspace=airflow-typescript-provider-sqs && npm run build --workspace=airflow-typescript-provider-kafka && npm run build --workspace=airflow-typescript-provider-sqlite",
+    "prepack": "npm run build:core -- --sourceMap false --inlineSources false && npm run build:providers",
     "build:core": "npm run clean:core && tsc -p tsconfig.json",
     "clean": "npm run clean:core && npm run clean --workspace=airflow-typescript-provider-postgres && npm run clean --workspace=airflow-typescript-provider-http && npm run clean --workspace=airflow-typescript-provider-mysql && npm run clean --workspace=airflow-typescript-provider-mongo && npm run clean --workspace=airflow-typescript-provider-gcp && npm run clean --workspace=airflow-typescript-provider-gcs && npm run clean --workspace=airflow-typescript-provider-bigquery && npm run clean --workspace=airflow-typescript-provider-redis && npm run clean --workspace=airflow-typescript-provider-aws && npm run clean --workspace=airflow-typescript-provider-s3 && npm run clean --workspace=airflow-typescript-provider-sqs && npm run clean --workspace=airflow-typescript-provider-kafka && npm run clean --workspace=airflow-typescript-provider-sqlite",
     "clean:core": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
@@ -70,7 +77,6 @@
   },
   "devDependencies": {
     "@babel/parser": ">=7.29.21",
-    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^24.19.4",
     "@types/pg": "^8.23.1",
     "@types/pg-cursor": "^2.7.2",
@@ -92,6 +98,7 @@
     "@opentelemetry/exporter-metrics-otlp-proto": "^0.302.0",
     "@opentelemetry/resources": "^3.1.2",
     "@opentelemetry/sdk-metrics": "^3.1.2",
+    "@types/better-sqlite3": "^9.6.0",
     "acorn": "^8.19.2",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
