@@ -3655,6 +3655,16 @@ Task workers also report workload duration and success, failure, and abandonment
 outcomes. OpenTelemetry sends dimensions as native attributes; tagged StatsD
 formats encode them as wire tags.
 
+## Size concurrent runs
+
+With `maxActiveRuns: 2` and `maxActiveTasks: 1`, the local executor can run
+one task from run A and one from run B at the same time. A second ready task
+in A waits for A's slot. If the first task enters `up_for_retry`, it releases
+the slot during the delay. The retry competes for a slot again when due.
+
+For a shared ceiling across both runs, put the tasks in the same pool. A
+one-slot pool admits one single-slot task across A and B combined.
+
 ## Development
 
 ```sh
