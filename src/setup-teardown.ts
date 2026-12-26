@@ -6,41 +6,69 @@ export interface SetupTeardownTaskNode {
   readonly teardownSetupTaskIds?: readonly string[];
 }
 
-export function getTeardownScopeTaskIdsByTaskId(
-  tasks: readonly SetupTeardownTaskNode[],
-  taskId?: string,
-): ReadonlyMap<string, readonly string[]> {
+function indexTasks(tasks: readonly SetupTeardownTaskNode[]) {
   const byId = new Map(tasks.map((task) => [task.taskId, task]));
   const downstream = new Map(tasks.map((task) => [task.taskId, [] as string[]]));
   for (const task of tasks) {
     for (const upstream of task.upstreamTaskIds) downstream.get(upstream)?.push(task.taskId);
   }
-  const reachable = (start: string, neighbors: (id: string) => readonly string[]): Set<string> => {
-    const visited = new Set<string>();
-    const pending = [...neighbors(start)];
-    while (pending.length > 0) {
-      const id = pending.pop()!;
-      if (visited.has(id)) continue;
-      visited.add(id);
-      pending.push(...neighbors(id));
-    }
-    return visited;
+  return {
+    byId,
+    parents: (id: string) => byId.get(id)?.upstreamTaskIds ?? [],
+    children: (id: string) => downstream.get(id) ?? [],
   };
-  const ancestors = (id: string) => byId.get(id)?.upstreamTaskIds ?? [];
-  const children = (id: string) => downstream.get(id) ?? [];
-  const result = new Map<string, readonly string[]>();
-  for (const task of tasks) {
-    if (!task.teardown || (taskId !== undefined && task.taskId !== taskId)) continue;
-    const setups = [...new Set([
-      ...(task.teardownSetupTaskIds ?? []),
-      ...task.upstreamTaskIds.filter((id) => byId.get(id)?.setup === true),
-    ])];
-    const indirect = reachable(task.taskId, ancestors);
-    for (const id of task.upstreamTaskIds) indirect.delete(id);
-    const inScope = new Set<string>();
-    for (const setup of setups) {
-      for (const id of reachable(setup, children)) if (indirect.has(id)) inScope.add(id);
+}
+
+type TaskGraph = ReturnType<typeof indexTasks>;
+
+function pairedSetups(task: SetupTeardownTaskNode, graph: TaskGraph): string[] {
+  return [...new Set([
+    ...(task.teardownSetupTaskIds ?? []),
+    ...task.upstreamTaskIds.filter((id) => graph.byId.get(id)?.setup === true),
+  ])];
+}
+
+function reachable(
+  starts: readonly string[],
+  neighbors: (id: string) => readonly string[],
+  allowed?: ReadonlySet<string>,
+): Set<string> {
+  const visited = new Set<string>();
+  const pending: string[] = [];
+  const enqueue = (id: string): void => {
+    for (const next of neighbors(id)) {
+      if (visited.has(next) || (allowed !== undefined && !allowed.has(next))) continue;
+      visited.add(next);
+      pending.push(next);
     }
+  };
+  for (const id of starts) enqueue(id);
+  while (pending.length > 0) enqueue(pending.pop()!);
+  return visited;
+}
+
+// With one setup no task before it can be in scope. With several, a
+// setup can itself lie on the path from another setup to the teardown.
+function scopeAncestors(graph: TaskGraph, ends: readonly string[], setups: readonly string[]): Set<string> {
+  const stopAt = setups.length === 1 ? setups[0] : undefined;
+  return reachable(ends, (id) => id === stopAt ? [] : graph.parents(id));
+}
+
+export function getTeardownScopeTaskIdsByTaskId(
+  tasks: readonly SetupTeardownTaskNode[],
+  taskId?: string,
+): ReadonlyMap<string, readonly string[]> {
+  const result = new Map<string, readonly string[]>();
+  const teardowns = tasks.filter((task) => task.teardown && (taskId === undefined || task.taskId === taskId));
+  if (teardowns.length === 0) return result;
+
+  const graph = indexTasks(tasks);
+  for (const task of teardowns) {
+    const setups = pairedSetups(task, graph);
+    const inScope = setups.length === 0 ? new Set<string>()
+      : reachable(setups, graph.children, scopeAncestors(graph, [task.taskId], setups));
+    // Direct dependencies are checked separately, but paths through them still count.
+    for (const id of task.upstreamTaskIds) inScope.delete(id);
     result.set(task.taskId, Object.freeze([...inScope].sort()));
   }
   return result;
@@ -49,97 +77,34 @@ export function getTeardownScopeTaskIdsByTaskId(
 export function getSetupTaskIdsByTaskId(
   tasks: readonly SetupTeardownTaskNode[],
 ): ReadonlyMap<string, readonly string[]> {
-  const taskById = new Map(tasks.map((task) => [task.taskId, task] as const));
-  const downstreamById = new Map(tasks.map((task) => [task.taskId, [] as string[]] as const));
+  const graph = indexTasks(tasks);
+  const teardownIds = new Map<string, string[]>();
+  const scopes = new Map<string, string[]>();
   for (const task of tasks) {
-    for (const upstreamTaskId of task.upstreamTaskIds) {
-      downstreamById.get(upstreamTaskId)?.push(task.taskId);
+    const setups = task.teardown ? pairedSetups(task, graph) : [];
+    scopes.set(task.taskId, setups);
+    for (const id of setups) {
+      const paired = teardownIds.get(id) ?? [];
+      paired.push(task.taskId);
+      teardownIds.set(id, paired);
     }
   }
 
-  const teardownIdsBySetupId = new Map<string, Set<string>>();
-  for (const task of tasks) {
-    if (!task.teardown) {
-      continue;
-    }
-    const setupTaskIds = new Set([
-      ...(task.teardownSetupTaskIds ?? []),
-      ...task.upstreamTaskIds.filter((taskId) => taskById.get(taskId)?.setup === true),
-    ]);
-    for (const setupTaskId of setupTaskIds) {
-      const teardownIds = teardownIdsBySetupId.get(setupTaskId) ?? new Set<string>();
-      teardownIds.add(task.taskId);
-      teardownIdsBySetupId.set(setupTaskId, teardownIds);
+  // Walk from each setup, keeping only paths to one of its teardowns. An
+  // unpaired setup applies to all descendants. Never cache all pairs of tasks.
+  for (const setup of tasks) {
+    if (!setup.setup) continue;
+    const ends = teardownIds.get(setup.taskId);
+    const ancestors = ends === undefined ? undefined : scopeAncestors(graph, ends, [setup.taskId]);
+    for (const id of reachable([setup.taskId], graph.children, ancestors)) {
+      if (!graph.byId.get(id)?.teardown) scopes.get(id)!.push(setup.taskId);
     }
   }
 
-  const ancestorsByTaskId = new Map<string, ReadonlySet<string>>();
-  const getAncestors = (taskId: string): ReadonlySet<string> => {
-    const cached = ancestorsByTaskId.get(taskId);
-    if (cached !== undefined) {
-      return cached;
-    }
-    const ancestors = new Set<string>();
-    const pending = [...(taskById.get(taskId)?.upstreamTaskIds ?? [])];
-    while (pending.length > 0) {
-      const current = pending.pop();
-      if (current === undefined || ancestors.has(current)) {
-        continue;
-      }
-      ancestors.add(current);
-      pending.push(...(taskById.get(current)?.upstreamTaskIds ?? []));
-    }
-    ancestorsByTaskId.set(taskId, ancestors);
-    return ancestors;
-  };
-
-  const reachability = new Map<string, ReadonlySet<string>>();
-  const getDescendants = (taskId: string): ReadonlySet<string> => {
-    const cached = reachability.get(taskId);
-    if (cached !== undefined) {
-      return cached;
-    }
-    const descendants = new Set<string>();
-    const pending = [...(downstreamById.get(taskId) ?? [])];
-    while (pending.length > 0) {
-      const current = pending.pop();
-      if (current === undefined || descendants.has(current)) {
-        continue;
-      }
-      descendants.add(current);
-      pending.push(...(downstreamById.get(current) ?? []));
-    }
-    reachability.set(taskId, descendants);
-    return descendants;
-  };
-
-  const setupTaskIdsByTaskId = new Map<string, readonly string[]>();
+  const result = new Map<string, readonly string[]>();
   for (const task of tasks) {
-    if (task.teardown) {
-      const setupTaskIds = new Set([
-        ...(task.teardownSetupTaskIds ?? []),
-        ...task.upstreamTaskIds.filter((taskId) => taskById.get(taskId)?.setup === true),
-      ]);
-      setupTaskIdsByTaskId.set(task.taskId, Object.freeze([...setupTaskIds]));
-      continue;
-    }
-
-    const setupTaskIds: string[] = [];
-    for (const ancestorId of getAncestors(task.taskId)) {
-      if (taskById.get(ancestorId)?.setup !== true) {
-        continue;
-      }
-      const teardownIds = teardownIdsBySetupId.get(ancestorId);
-      if (
-        teardownIds === undefined || teardownIds.size === 0 ||
-        [...teardownIds].some((teardownId) => getDescendants(task.taskId).has(teardownId))
-      ) {
-        setupTaskIds.push(ancestorId);
-      }
-    }
-    setupTaskIds.sort();
-    setupTaskIdsByTaskId.set(task.taskId, Object.freeze(setupTaskIds));
+    const ids = scopes.get(task.taskId)!;
+    result.set(task.taskId, Object.freeze(task.teardown ? ids : ids.sort()));
   }
-
-  return setupTaskIdsByTaskId;
+  return result;
 }

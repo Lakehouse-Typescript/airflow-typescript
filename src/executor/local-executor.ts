@@ -11,6 +11,7 @@ import { createTaskContext, mappedTaskLengthKey, runWithTaskContext } from '../c
 import { MAPPED_GROUP_ARGUMENTS } from '../mapped-group-input.js';
 import type { TaskContextOptions, TaskExecutionMetadata } from '../context.js';
 import { DAG } from '../dag.js';
+import { createPriorityWeightLookup } from '../priority-weights.js';
 import { generateDagRunId, validateDagRunId } from '../dag-run-id.js';
 import { assertDagRunTypeAllowed, getDagRunDefinitionVersionId, resolveDagRunTriggeredBy } from '../dag-run-types.js';
 import { triggerDagRun } from '../trigger-dag-run-service.js';
@@ -1693,12 +1694,12 @@ export class LocalExecutor {
         console.error(`Could not read scheduling state for ${dag.dagId}/${runId}: ${message}`);
       }
     };
-    const priorityWeights = calculateEffectivePriorityWeights(dag);
+    const controlFlowIndex = createControlFlowDagIndex(dag);
+    const priorityWeights = calculateEffectivePriorityWeights(dag, controlFlowIndex.downstreamTasksById);
     let executionFailed = false;
     let executionError: unknown;
     let pauseRequested = false;
     let loopPersistedTaskInstances: readonly TaskInstance[] = [];
-    const controlFlowIndex = createControlFlowDagIndex(dag);
 
     while (true) {
       if (runController.signal.reason instanceof DagRunLeaseLostError) throw runController.signal.reason;
@@ -4955,37 +4956,16 @@ function isPlainRecord(value: unknown): value is Readonly<Record<string, unknown
   return prototype === Object.prototype || prototype === null;
 }
 
-function calculateEffectivePriorityWeights(dag: DAG): ReadonlyMap<string, number> {
-  const downstream = new Map<DAG['tasks'][number], DAG['tasks'][number][]>();
-  for (const dagTask of dag.tasks) {
-    downstream.set(dagTask, []);
-  }
-  for (const dagTask of dag.tasks) {
-    for (const upstream of dagTask.upstreamTasks) {
-      downstream.get(upstream)?.push(dagTask);
-    }
-  }
-
-  const weights = new Map<string, number>();
-  for (const dagTask of dag.tasks) {
-    const related = new Set<DAG['tasks'][number]>();
-    const pending = [...(dagTask.weightRule === 'upstream' ? dagTask.upstreamTasks : downstream.get(dagTask) ?? [])];
-    if (dagTask.weightRule !== 'absolute') {
-      while (pending.length > 0) {
-        const relatedTask = pending.pop();
-        if (relatedTask === undefined || related.has(relatedTask)) {
-          continue;
-        }
-        related.add(relatedTask);
-        pending.push(...(dagTask.weightRule === 'upstream'
-          ? relatedTask.upstreamTasks
-          : downstream.get(relatedTask) ?? []));
-      }
-    }
-    const rawWeight = dagTask.priorityWeight + [...related].reduce((total, task) => total + task.priorityWeight, 0);
-    weights.set(dagTask.taskId, Math.min(2_147_483_647, Math.max(-2_147_483_648, rawWeight)));
-  }
-  return weights;
+function calculateEffectivePriorityWeights(
+  dag: DAG,
+  downstream: ControlFlowDagIndex['downstreamTasksById'],
+): ReadonlyMap<string, number> {
+  const weight = createPriorityWeightLookup(
+    (id) => dag.getTask(id),
+    (id) => dag.getTask(id)?.upstreamTasks.map((task) => task.taskId) ?? [],
+    (id) => downstream.get(id)?.map((task) => task.taskId) ?? [],
+  );
+  return new Map(dag.tasks.map(({ taskId }) => [taskId, weight(taskId)]));
 }
 
 function toTaskFailure(error: unknown): TaskFailure {

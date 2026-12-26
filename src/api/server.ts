@@ -1,3 +1,4 @@
+import { createPriorityWeightLookup } from '../priority-weights.js';
 import { getTaskInstanceDependencies } from '../task-dependencies.js';
 import { clearDagRun } from '../dag-run-clear-service.js';
 import { componentJobId, serializeComponentJobs } from '../component-jobs.js';
@@ -14286,7 +14287,8 @@ function serializeTaskInstance(
 ): Record<string, unknown> {
   const dagVersion = run.dagVersions?.find((version) => version.id === instance.dagVersionId) ?? null;
   const definition = dagVersion?.versionData ?? dag?.definition ?? null;
-  const taskDefinition = definition === null ? undefined : getTaskDefinitionIndex(definition.tasks).tasks.get(instance.taskId);
+  const index = definition === null ? undefined : getTaskDefinitionIndex(definition.tasks);
+  const taskDefinition = index?.tasks.get(instance.taskId);
   const operatorName = getTaskOperatorName(taskDefinition);
   const dagDisplayName = dag?.definition.dagDisplayName ?? definition?.dagDisplayName ?? instance.dagId;
   return {
@@ -14315,7 +14317,7 @@ function serializeTaskInstance(
     pool: instance.pool,
     pool_slots: instance.poolSlots,
     queue: instance.queue,
-    priority_weight: definition === null ? 1 : effectiveTaskPriorityWeight(definition.tasks, instance.taskId),
+    priority_weight: index?.priorityWeight(instance.taskId) ?? 1,
     operator: operatorName,
     operator_name: operatorName,
     queued_when: instance.queuedWhen?.toISOString() ?? null,
@@ -14625,18 +14627,25 @@ function pythonRepr(value: unknown): string {
 
 interface TaskDefinitionIndex {
   readonly tasks: ReadonlyMap<string, TaskDefinition>;
-  readonly weights: Map<string, number>;
+  readonly priorityWeight: (id: string) => number;
   downstream?: ReadonlyMap<string, readonly string[]>;
 }
 
 const taskDefinitionIndexes = new WeakMap<readonly TaskDefinition[], TaskDefinitionIndex>();
 
 function getTaskDefinitionIndex(tasks: readonly TaskDefinition[]): TaskDefinitionIndex {
-  let index = taskDefinitionIndexes.get(tasks);
-  if (index === undefined) {
-    index = { tasks: new Map(tasks.map((task) => [task.taskId, task])), weights: new Map() };
-    taskDefinitionIndexes.set(tasks, index);
-  }
+  const cached = taskDefinitionIndexes.get(tasks);
+  if (cached !== undefined) return cached;
+  const byId = new Map(tasks.map((task) => [task.taskId, task]));
+  const index: TaskDefinitionIndex = {
+    tasks: byId,
+    priorityWeight: createPriorityWeightLookup(
+      (id) => byId.get(id),
+      (id) => byId.get(id)?.upstreamTaskIds ?? [],
+      (id) => getTaskDownstreamIndex(index).get(id) ?? [],
+    ),
+  };
+  taskDefinitionIndexes.set(tasks, index);
   return index;
 }
 
@@ -14651,40 +14660,6 @@ function getTaskDownstreamIndex(index: TaskDefinitionIndex): ReadonlyMap<string,
   for (const taskIds of downstream.values()) taskIds.sort(compareIdentifiers);
   index.downstream = downstream;
   return downstream;
-}
-
-function effectiveTaskPriorityWeight(tasks: readonly TaskDefinition[], taskId: string): number {
-  const index = getTaskDefinitionIndex(tasks);
-  const cached = index.weights.get(taskId);
-  if (cached !== undefined) return cached;
-  const task = index.tasks.get(taskId);
-  if (task === undefined) {
-    return 1;
-  }
-  const weightRule = task.weightRule ?? 'downstream';
-  const descendants = weightRule === 'downstream' ? getTaskDownstreamIndex(index) : null;
-  const related = new Set<string>();
-  const pending = weightRule === 'upstream' ? [...task.upstreamTaskIds] : [...(descendants?.get(taskId) ?? [])];
-  if (weightRule !== 'absolute') {
-    while (pending.length > 0) {
-      const relatedTaskId = pending.pop();
-      if (relatedTaskId === undefined || related.has(relatedTaskId)) {
-        continue;
-      }
-      related.add(relatedTaskId);
-      const relatedTask = index.tasks.get(relatedTaskId);
-      pending.push(...(weightRule === 'upstream'
-        ? relatedTask?.upstreamTaskIds ?? []
-        : descendants?.get(relatedTaskId) ?? []));
-    }
-  }
-  const rawWeight = (task.priorityWeight ?? 1) + [...related].reduce(
-    (total, relatedTaskId) => total + (index.tasks.get(relatedTaskId)?.priorityWeight ?? 1),
-    0,
-  );
-  const weight = Math.min(2_147_483_647, Math.max(-2_147_483_648, rawWeight));
-  index.weights.set(taskId, weight);
-  return weight;
 }
 
 function taskInstanceUuid(instance: TaskInstance): string {

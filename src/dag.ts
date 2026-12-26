@@ -51,6 +51,8 @@ import type { JsonValue } from './triggers.js';
 import { normalizeDeadlineAlerts } from './deadlines.js';
 import type { DeadlineAlert, DeadlineAlertDefinition } from './deadlines.js';
 
+const EMPTY_SCOPE: readonly Task<unknown>[] = Object.freeze([]);
+
 export interface DAGOptions {
   readonly dagId: string;
   readonly tasks: readonly (Task<unknown> | TaskGroup<unknown>)[];
@@ -528,40 +530,29 @@ export class DAG {
         }
       }
     }
-    for (const setupTask of this.tasks.filter((dagTask) => dagTask.isSetup)) {
-      for (const downstream of this.tasks.filter((dagTask) => dagTask.upstreamTasks.includes(setupTask))) {
-        if (!downstream.isTeardown && downstream.triggerRule !== 'all_success') {
-          throw new Error('Setup tasks must be followed by tasks using the all_success trigger rule.');
-        }
+    for (const task of this.tasks) {
+      if (!task.isTeardown && task.triggerRule !== 'all_success' && task.upstreamTasks.some((upstream) => upstream.isSetup)) {
+        throw new Error('Setup tasks must be followed by tasks using the all_success trigger rule.');
       }
     }
-    const setupTeardownNodes = this.tasks.map((dagTask) => ({
-      taskId: dagTask.taskId,
-      setup: dagTask.isSetup,
-      teardown: dagTask.isTeardown,
-      upstreamTaskIds: dagTask.upstreamTasks.map((upstream) => upstream.taskId),
-      teardownSetupTaskIds: dagTask.isTeardown
-        ? dagTask.teardownSetupTasks.map((setup) => setup.taskId)
-        : [],
-    }));
-    const setupTaskIdsByTaskId = getSetupTaskIdsByTaskId(setupTeardownNodes);
-    this.#teardownScopeTasksByTaskId = new Map(
-      [...getTeardownScopeTaskIdsByTaskId(setupTeardownNodes)].map(([taskId, ids]) => [
-        taskId, Object.freeze(ids.flatMap((id) => {
-          const task = tasksById.get(id);
-          return task === undefined ? [] : [task];
-        })),
-      ]),
-    );
-    this.#upstreamSetupTasksByTaskId = new Map(
-      [...setupTaskIdsByTaskId].map(([taskId, setupTaskIds]) => [
-        taskId,
-        Object.freeze(setupTaskIds.flatMap((setupTaskId) => {
-          const setupTask = tasksById.get(setupTaskId);
-          return setupTask === undefined ? [] : [setupTask];
-        })),
-      ]),
-    );
+    const scopeNodes = this.tasks.some((task) => task.isSetup || task.isTeardown)
+      ? this.tasks.map((task) => ({
+          taskId: task.taskId,
+          setup: task.isSetup,
+          teardown: task.isTeardown,
+          upstreamTaskIds: task.upstreamTasks.map((upstream) => upstream.taskId),
+          teardownSetupTaskIds: task.isTeardown ? task.teardownSetupTasks.map((setup) => setup.taskId) : [],
+        }))
+      : [];
+    const resolveScope = (scopes: ReadonlyMap<string, readonly string[]>) => {
+      const result = new Map<string, readonly Task<unknown>[]>();
+      for (const [taskId, ids] of scopes) {
+        if (ids.length > 0) result.set(taskId, Object.freeze(ids.map((id) => tasksById.get(id)!)));
+      }
+      return result;
+    };
+    this.#upstreamSetupTasksByTaskId = resolveScope(getSetupTaskIdsByTaskId(scopeNodes));
+    this.#teardownScopeTasksByTaskId = resolveScope(getTeardownScopeTaskIdsByTaskId(scopeNodes));
 
     for (const currentTask of this.tasks) {
       currentTask.seal(this.dagId, {
@@ -584,12 +575,12 @@ export class DAG {
 
   /** @internal */
   getUpstreamSetupTasks(taskId: string): readonly Task<unknown>[] {
-    return this.#upstreamSetupTasksByTaskId.get(taskId) ?? [];
+    return this.#upstreamSetupTasksByTaskId.get(taskId) ?? EMPTY_SCOPE;
   }
 
   /** @internal */
   getTeardownScopeTasks(taskId: string): readonly Task<unknown>[] {
-    return this.#teardownScopeTasksByTaskId.get(taskId) ?? [];
+    return this.#teardownScopeTasksByTaskId.get(taskId) ?? EMPTY_SCOPE;
   }
 
   toDefinition(): DAGDefinition {
