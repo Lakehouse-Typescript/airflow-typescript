@@ -41,7 +41,9 @@
     "node": ">=22.15.0"
   },
   "bin": {
-    "airflow-ts": "./dist/cli.js"
+    "airflow": "./dist/cli.js",
+    "airflow-ts": "./dist/cli.js",
+    "airflow-typescript": "./dist/cli.js"
   },
   "files": [
     "dist/",

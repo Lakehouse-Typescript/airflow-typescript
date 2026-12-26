@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { createRequire } from 'node:module';
+import { cliName } from './cli-name.js';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -45,7 +47,19 @@ import {
 } from './config.js';
 
 async function main(arguments_: readonly string[]): Promise<void> {
-  const [command, ...rest] = arguments_;
+  if (arguments_.length === 1 && arguments_[0] === '--version') {
+    const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
+    console.log(version);
+    return;
+  }
+  const [command, ...rest] = arguments_[0] === 'help'
+    ? [...arguments_.slice(1), '--help']
+    : arguments_;
+  if (command && Object.hasOwn(serviceUsage, command) &&
+      (rest.includes('--help') || rest.includes('-h'))) {
+    console.log(`Usage: ${cliName} ${command} ${serviceUsage[command]}`);
+    return;
+  }
   if (command === undefined || command === '--help' || command === '-h') {
     printUsage();
     return;
@@ -111,7 +125,7 @@ async function main(arguments_: readonly string[]): Promise<void> {
     return;
   }
   if (command !== 'run') {
-    throw new Error(`Unknown command "${command}".`);
+    throw new Error(`Unknown command "${command}". Run ${cliName} --help for usage.`);
   }
 
   const dagFile = rest[0];
@@ -461,7 +475,7 @@ async function runScheduler(arguments_: readonly string[]): Promise<void> {
 
 async function runTriggerer(arguments_: readonly string[]): Promise<void> {
   if (arguments_.includes('--help') || arguments_.includes('-h')) {
-    console.log('Usage: airflow-ts triggerer [--team-name NAME] [--queues Q1,Q2] [--capacity N] [--poll-interval MS] [--lease-duration MS] [--database URL] [--provider-config MODULE] [--bundle-cache-dir PATH]');
+    console.log(`Usage: ${cliName} triggerer [--team-name NAME] [--queues Q1,Q2] [--capacity N] [--poll-interval MS] [--lease-duration MS] [--database URL] [--provider-config MODULE] [--bundle-cache-dir PATH]`);
     return;
   }
   const options = parseOptions(arguments_, ['team-name', 'queues', 'capacity', 'poll-interval', 'lease-duration', 'database', 'provider-config', 'bundle-cache-dir']);
@@ -695,7 +709,7 @@ async function runTaskWorker(arguments_: readonly string[]): Promise<void> {
 
 async function runRotateFernetKey(arguments_: readonly string[]): Promise<void> {
   if (arguments_.includes('--help') || arguments_.includes('-h')) {
-    console.log('Usage: airflow-ts rotate-fernet-key [--dry-run] [--yes] [--database URL]');
+    console.log(`Usage: ${cliName} rotate-fernet-key [--dry-run] [--yes] [--database URL]`);
     return;
   }
   for (const flag of ['--dry-run', '--yes']) {
@@ -720,7 +734,7 @@ async function runRotateFernetKey(arguments_: readonly string[]): Promise<void> 
 async function runTaskStateStoreCommand(arguments_: readonly string[]): Promise<void> {
   const [subcommand, ...rest] = arguments_;
   if (subcommand !== 'clean') {
-    throw new Error('Use "airflow-ts state-store clean" to remove expired task state entries.');
+    throw new Error(`Use "${cliName} state-store clean" to remove expired task state entries.`);
   }
   const dryRunCount = rest.filter((argument) => argument === '--dry-run').length;
   if (dryRunCount > 1) {
@@ -826,32 +840,42 @@ async function loadDagsFromFile(path: string): Promise<DAG[]> {
   return Object.values(loadedModule).filter((value): value is DAG => value instanceof DAG);
 }
 
+const serviceUsage: Readonly<Record<string, string>> = {
+  'run': '<dag-file> [--dag-id <id>] [--parallelism <count>] [--run-id <id>] [--database <url>] [--provider-config <module.js>]',
+  'api-server': '[--host <address>] [--port <number>] [--database <url>] [--provider-config <module.js>]',
+  'scheduler': '[dag-module.{js,ts}|dag-folder] [--parallelism <count>] [--max-active-runs <count>] [--poll-interval <ms>] [--shutdown-grace-period <ms>] [--triggerer-mode <embedded|external>] [--triggerer-capacity <count>] [--task-runner <inline|process|execution-api>] [--api-url <url>] [--api-token <token>] [--execution-api-request-timeout <ms>] [--database <url>] [--provider-config <module.js>] [--bundle-cache-dir <path>]',
+  'dag-processor': '[dag-folder] [--bundle-name NAME]... [--team-name NAME] [--poll-interval MS] [--bundle-cache-dir PATH] [--database URL] [--provider-config MODULE]',
+  'worker': '[--api-url <url>] [--token <token>] [--worker-id <id>] [--parallelism <count>] [--poll-interval <ms>] [--shutdown-grace-period <ms>] [--executor <name>] [--queue <name>] [--bundle-root <path>] [--bundle-cache-dir <path>] [--provider-config <module.js>]',
+  'state-store': 'clean [--dry-run] [--database <url>]',
+};
+
 function printUsage(): void {
   console.log('Usage:');
-  console.log('  airflow-ts dags <list|details|show|show-dependencies|delete|clear|reserialize|list-runs|state|trigger|pause|unpause|next-execution|list-import-errors|list-jobs> [options]');
-  console.log('  airflow-ts tasks <list|state|states-for-dag-run|failed-deps|render|clear> [options]');
-  console.log('  airflow-ts backfill <create|list|get|list-runs|pause|unpause|cancel> [options]');
-  console.log('  airflow-ts assets <list|details|materialize> [options]');
-  console.log('  airflow-ts config <list|get-value> [options]');
-  console.log('  airflow-ts providers <list|get> [options]');
-  console.log('  airflow-ts plugins [list|import-errors] [options]');
-  console.log('  airflow-ts db <check|check-migrations|migrate> [options]');
-  console.log('  airflow-ts pools <list|get|set|delete|import|export> [options]');
-  console.log('  airflow-ts teams <list|create|delete|sync|verify|assign-bundle|unassign-bundle> [options]');
-  console.log('  airflow-ts variables <list|get|set|delete|import|export> [options]');
-  console.log('  airflow-ts connections <list|get|add|delete|import|export|test|create-default-connections> [options]');
-  console.log('  airflow-ts rotate-fernet-key [--dry-run] [--yes] [--database URL]');
-  console.log('  airflow-ts run <dag-file> [--dag-id <id>] [--parallelism <count>] [--run-id <id>] [--database <url>] [--provider-config <module.js>]');
-  console.log('  airflow-ts api-server [--host <address>] [--port <number>] [--database <url>] [--provider-config <module.js>]');
-  console.log('  airflow-ts scheduler [dag-module.{js,ts}|dag-folder] [--parallelism <count>] [--max-active-runs <count>] [--poll-interval <ms>] [--shutdown-grace-period <ms>] [--triggerer-mode <embedded|external>] [--triggerer-capacity <count>] [--task-runner <inline|process|execution-api>] [--api-url <url>] [--api-token <token>] [--execution-api-request-timeout <ms>] [--database <url>] [--provider-config <module.js>] [--bundle-cache-dir <path>]');
-  console.log('  airflow-ts triggerer [--team-name NAME] [--queues Q1,Q2] [--capacity N] [--poll-interval MS] [--lease-duration MS] [--database URL] [--provider-config MODULE] [--bundle-cache-dir PATH]');
-  console.log('  airflow-ts dag-processor [dag-folder] [--bundle-name NAME]... [--team-name NAME] [--poll-interval MS] [--bundle-cache-dir PATH] [--database URL] [--provider-config MODULE]');
-  console.log('  airflow-ts worker [--api-url <url>] [--token <token>] [--worker-id <id>] [--parallelism <count>] [--poll-interval <ms>] [--shutdown-grace-period <ms>] [--executor <name>] [--queue <name>] [--bundle-root <path>] [--bundle-cache-dir <path>] [--provider-config <module.js>]');
-  console.log('  airflow-ts state-store clean [--dry-run] [--database <url>]');
+  console.log(`  ${cliName} dags <list|details|show|show-dependencies|delete|clear|reserialize|list-runs|state|trigger|pause|unpause|next-execution|list-import-errors|list-jobs> [options]`);
+  console.log(`  ${cliName} tasks <list|state|states-for-dag-run|failed-deps|render|clear> [options]`);
+  console.log(`  ${cliName} backfill <create|list|get|list-runs|pause|unpause|cancel> [options]`);
+  console.log(`  ${cliName} assets <list|details|materialize> [options]`);
+  console.log(`  ${cliName} config <list|get-value> [options]`);
+  console.log(`  ${cliName} providers <list|get> [options]`);
+  console.log(`  ${cliName} plugins [list|import-errors] [options]`);
+  console.log(`  ${cliName} db <check|check-migrations|migrate> [options]`);
+  console.log(`  ${cliName} pools <list|get|set|delete|import|export> [options]`);
+  console.log(`  ${cliName} teams <list|create|delete|sync|verify|assign-bundle|unassign-bundle> [options]`);
+  console.log(`  ${cliName} variables <list|get|set|delete|import|export> [options]`);
+  console.log(`  ${cliName} connections <list|get|add|delete|import|export|test|create-default-connections> [options]`);
+  console.log(`  ${cliName} rotate-fernet-key [--dry-run] [--yes] [--database URL]`);
+  console.log(`  ${cliName} run ${serviceUsage['run']}`);
+  console.log(`  ${cliName} api-server ${serviceUsage['api-server']}`);
+  console.log(`  ${cliName} scheduler ${serviceUsage['scheduler']}`);
+  console.log(`  ${cliName} triggerer [--team-name NAME] [--queues Q1,Q2] [--capacity N] [--poll-interval MS] [--lease-duration MS] [--database URL] [--provider-config MODULE] [--bundle-cache-dir PATH]`);
+  console.log(`  ${cliName} dag-processor ${serviceUsage['dag-processor']}`);
+  console.log(`  ${cliName} worker ${serviceUsage['worker']}`);
+  console.log(`  ${cliName} state-store ${serviceUsage['state-store']}`);
+  console.log('\nOptions:\n  -h, --help  Show this help\n  --version   Print the version');
 }
 
 main(process.argv.slice(2)).catch((error: unknown) => {
   const message = error instanceof Error ? error.message : String(error);
-  console.error(`airflow-ts: ${message}`);
+  console.error(`${cliName}: ${message}`);
   process.exitCode = 1;
 });

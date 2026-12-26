@@ -1,3 +1,4 @@
+import { cliName } from './cli-name.js';
 import { readAdminFile, isAdminObject } from './admin-cli-files.js';
 import { parseAdminOptions } from './admin-cli.js';
 import type { CommandSpec } from './admin-cli.js';
@@ -37,8 +38,8 @@ const runColumns = ['id', 'backfill_id', 'dag_id', 'dag_run_id', 'logical_date',
 export async function runBackfillCli(arguments_: readonly string[]): Promise<void> {
   const [command, ...rest] = arguments_;
   if (command === undefined || command === '--help' || command === '-h') {
-    console.log('Usage: airflow-ts backfill <command> [options]');
-    for (const spec of Object.values(commands)) console.log('  airflow-ts backfill ' + spec.usage);
+    console.log(`Usage: ${cliName} backfill <command> [options]`);
+    for (const spec of Object.values(commands)) console.log(`  ${cliName} backfill ` + spec.usage);
     console.log('Create options include --dry-run, --dag-run-conf JSON, --dag-run-conf-file FILE,');
     console.log('--max-active-runs N, --reprocess-behavior none|failed|completed, --run-backwards,');
     console.log('--run-on-latest-version, --no-run-on-latest-version, and --drain-dag.');
@@ -48,7 +49,7 @@ export async function runBackfillCli(arguments_: readonly string[]): Promise<voi
   if (!Object.hasOwn(commands, command)) throw new Error('Unknown backfill command "' + command + '".');
   const spec = commands[command]!;
   if (rest.includes('--help') || rest.includes('-h')) {
-    console.log('Usage: airflow-ts backfill ' + spec.usage + ' [--output table|json|yaml|plain] [--database URL] [--provider-config MODULE]');
+    console.log(`Usage: ${cliName} backfill ` + spec.usage + ' [--output table|json|yaml|plain] [--database URL] [--provider-config MODULE]');
     if (command === 'create') console.log('Create options include --dry-run, --dag-run-conf JSON, --dag-run-conf-file FILE, --max-active-runs N, --reprocess-behavior none|failed|completed, --run-backwards, --run-on-latest-version, --no-run-on-latest-version, and --drain-dag.');
     return;
   }

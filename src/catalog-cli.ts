@@ -1,3 +1,4 @@
+import { cliName } from './cli-name.js';
 import { collectAirflowPlugins } from './airflow-plugin.js';
 import type { AirflowPluginDefinition, AirflowPluginImportError } from './airflow-plugin.js';
 import { parseAdminOptions } from './admin-cli.js';
@@ -28,8 +29,8 @@ export async function runCatalogCli(kind: 'config' | 'providers' | 'plugins', ar
   const commands = kind === 'config' ? configCommands : kind === 'providers' ? providerCommands : pluginCommands;
   const hasCommand = arguments_[0] !== undefined && !arguments_[0].startsWith('-');
   if ((arguments_[0] === '--help' || arguments_[0] === '-h') || (arguments_.length === 0 && kind !== 'plugins')) {
-    console.log('Usage: airflow-ts ' + kind + ' <command> [options]');
-    for (const spec of Object.values(commands)) console.log('  airflow-ts ' + kind + ' ' + spec.usage);
+    console.log(`Usage: ${cliName} ` + kind + ' <command> [options]');
+    for (const spec of Object.values(commands)) console.log(`  ${cliName} ` + kind + ' ' + spec.usage);
     console.log('All commands accept --output table|json|yaml|plain.');
     return;
   }
@@ -38,7 +39,7 @@ export async function runCatalogCli(kind: 'config' | 'providers' | 'plugins', ar
   if (!Object.hasOwn(commands, command)) throw new Error('Unknown ' + kind + ' command "' + command + '".');
   const spec = commands[command]!;
   if (rest.includes('--help') || rest.includes('-h')) {
-    console.log('Usage: airflow-ts ' + kind + ' ' + spec.usage + ' [--output table|json|yaml|plain]');
+    console.log(`Usage: ${cliName} ` + kind + ' ' + spec.usage + ' [--output table|json|yaml|plain]');
     return;
   }
   const { options, positional } = parseAdminOptions(rest, { ...spec, values: [...(spec.values ?? []), 'output'] });

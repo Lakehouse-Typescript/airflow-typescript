@@ -1,3 +1,4 @@
+import { cliName } from './cli-name.js';
 import { setTimeout as delay } from 'node:timers/promises';
 import { sql } from 'kysely';
 import { stringify as stringifyYaml } from 'yaml';
@@ -22,15 +23,15 @@ const INSPECTION_TIMEOUT_MS = 5_000;
 export async function runDatabaseCli(arguments_: readonly string[]): Promise<void> {
   const [command, ...rest] = arguments_;
   if (command === undefined || command === '--help' || command === '-h') {
-    console.log('Usage: airflow-ts db <command> [options]');
-    for (const spec of Object.values(commands)) console.log('  airflow-ts db ' + spec.usage);
+    console.log(`Usage: ${cliName} db <command> [options]`);
+    for (const spec of Object.values(commands)) console.log(`  ${cliName} db ` + spec.usage);
     console.log('All commands accept --database URL, --output table|json|yaml|plain, and --verbose.');
     return;
   }
   if (!Object.hasOwn(commands, command)) throw new Error('Unknown db command "' + command + '".');
   const spec = commands[command]!;
   if (rest.includes('--help') || rest.includes('-h')) {
-    console.log('Usage: airflow-ts db ' + spec.usage + ' [--database URL] [--output table|json|yaml|plain] [--verbose]');
+    console.log(`Usage: ${cliName} db ` + spec.usage + ' [--database URL] [--output table|json|yaml|plain] [--verbose]');
     return;
   }
   const { options, positional } = parseAdminOptions(rest, { ...spec, values: [...(spec.values ?? []), 'output'] });

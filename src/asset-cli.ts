@@ -1,3 +1,4 @@
+import { cliName } from './cli-name.js';
 import { parseAirflowDate } from './airflow-date.js';
 import { readAdminFile, isAdminObject } from './admin-cli-files.js';
 import { parseAdminOptions } from './admin-cli.js';
@@ -31,8 +32,8 @@ const runColumns = ['dag_id', 'dag_run_id', 'run_type', 'state', 'logical_date',
 export async function runAssetCli(arguments_: readonly string[]): Promise<void> {
   const [inputCommand, ...rest] = arguments_;
   if (inputCommand === undefined || inputCommand === '--help' || inputCommand === '-h') {
-    console.log('Usage: airflow-ts assets <command> [options]');
-    for (const spec of Object.values(commands)) console.log('  airflow-ts assets ' + spec.usage);
+    console.log(`Usage: ${cliName} assets <command> [options]`);
+    for (const spec of Object.values(commands)) console.log(`  ${cliName} assets ` + spec.usage);
     console.log('The get command is an alias for details. All commands accept --output, --database, and --provider-config.');
     console.log('Use --help after a command to see its options.');
     return;
@@ -41,7 +42,7 @@ export async function runAssetCli(arguments_: readonly string[]): Promise<void> 
   if (!Object.hasOwn(commands, command)) throw new Error('Unknown assets command "' + inputCommand + '".');
   const spec = commands[command]!;
   if (rest.includes('--help') || rest.includes('-h')) {
-    console.log('Usage: airflow-ts assets ' + spec.usage + ' [--output table|json|yaml|plain] [--database URL]');
+    console.log(`Usage: ${cliName} assets ` + spec.usage + ' [--output table|json|yaml|plain] [--database URL]');
     if (command === 'list') console.log('Filters include --name-pattern, --name-prefix-pattern, --uri, --uri-pattern, --uri-prefix-pattern, --dag-ids A,B, --order-by A,B, and --include-inactive.');
     if (command === 'materialize') console.log('Options include --dag-run-id, --logical-date, --run-after, --data-interval-start, --data-interval-end, --partition-key, --conf JSON, --conf-file FILE, --note, --bundle-version, --drain-dag, and --yes.');
     return;

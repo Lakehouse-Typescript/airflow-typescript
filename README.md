@@ -205,7 +205,7 @@ export const yamlDagTaskHandlers = {
 
 Pass the module with `--provider-config ./providers.js` to each service or set
 `AIRFLOW_TS_PROVIDER_CONFIG`. Run a file directly with
-`airflow-ts run ./dags/orders.yaml --provider-config ./providers.js`.
+`airflow run ./dags/orders.yaml --provider-config ./providers.js`.
 
 The value markers can be nested in operator template fields.
 
@@ -672,7 +672,7 @@ Run DAG discovery and parsing as a dedicated service that writes to the shared
 metadata database:
 
 ```sh
-airflow-ts dag-processor ./dags --database sqlite:./airflow.db
+airflow dag-processor ./dags --database sqlite:./airflow.db
 ```
 
 The processor refreshes serialized DAG definitions, immutable source bundles,
@@ -699,7 +699,7 @@ Run the scheduler in a separate process without a DAG folder to plan from the
 stored definitions and dispatch task attempts through pinned source bundles.
 
 ```sh
-airflow-ts scheduler --task-runner execution-api --database sqlite:./airflow.db
+airflow scheduler --task-runner execution-api --database sqlite:./airflow.db
 ```
 
 The scheduler, processor, and API server share the same metadata database.
@@ -720,13 +720,13 @@ export AIRFLOW__DAG_PROCESSOR__DAG_BUNDLE_CONFIG_LIST='[
   {"name":"finance-dags","classpath":"airflow.dag_processing.bundles.local.LocalDagBundle","kwargs":{"path":"/opt/airflow/dags/finance"},"team_name":"finance"},
   {"name":"shared-dags","classpath":"airflow.dag_processing.bundles.local.LocalDagBundle","kwargs":{"path":"/opt/airflow/dags/shared"}}
 ]'
-airflow-ts teams sync
-airflow-ts teams verify
-airflow-ts dag-processor --bundle-name analytics-dags
+airflow teams sync
+airflow teams verify
+airflow dag-processor --bundle-name analytics-dags
 ```
 
 Repeat `--bundle-name` to select several configured bundles. Run
-`airflow-ts dag-processor` to refresh every configured bundle. Run separate processes for teams
+`airflow dag-processor` to refresh every configured bundle. Run separate processes for teams
 when their DAG parsing should be isolated. `teams sync` creates missing teams
 and their default pools. `teams verify` checks the configured teams and default
 pools. Update existing bundle ownership after active runs finish before changing
@@ -735,7 +735,7 @@ its `team_name` in the configuration.
 The folder-based command remains available for a single bundle.
 
 ```sh
-airflow-ts dag-processor ./dags --bundle-name analytics-dags --team-name analytics
+airflow dag-processor ./dags --bundle-name analytics-dags --team-name analytics
 ```
 
 ## Fluent task authoring
@@ -890,8 +890,8 @@ The default retention is 30 days and can be set with
 `AIRFLOW__STATE_STORE__DEFAULT_RETENTION_DAYS`. Set
 `AIRFLOW__STATE_STORE__CLEAR_ON_SUCCESS=true` to remove task state after a task
 succeeds. Expired keys read as missing when their expiry time passes. Run
-`airflow-ts state-store clean --dry-run` to preview expired rows, then
-`airflow-ts state-store clean` to remove them. Public REST writes default to
+`airflow state-store clean --dry-run` to preview expired rows, then
+`airflow state-store clean` to remove them. Public REST writes default to
 65,535 bytes per value; configure
 `AIRFLOW__STATE_STORE__MAX_VALUE_STORAGE_BYTES` or set it to `0` for larger
 values. Worker writes continue and log when a value exceeds that limit.
@@ -988,7 +988,7 @@ worker. The response contains a polling token; send it in the
 `Airflow-Connection-Test-Token` header to `GET /api/v2/connections/enqueue-test`
 for the request state and result. `commit_on_success` saves the connection
 after a successful test and defaults to `false`. Set `queue` on the request to
-route it to workers started with `airflow-ts worker --queue <name>`; both sides
+route it to workers started with `airflow worker --queue <name>`; both sides
 use `default` when no queue is specified. Tasks can set the same routing field,
 for example `task('load', run, { queue: 'warehouse' })`. Workers claim tasks and
 connection tests from their configured queue. Register worker-side testers
@@ -1105,8 +1105,8 @@ second in `AIRFLOW__CORE__FERNET_KEY` on every metadata reader and writer.
 Then validate and rotate the stored records.
 
 ```sh
-airflow-ts rotate-fernet-key --dry-run
-airflow-ts rotate-fernet-key --yes
+airflow rotate-fernet-key --dry-run
+airflow rotate-fernet-key --yes
 ```
 
 Rotation covers Variables, connection passwords and extras, task trigger
@@ -1205,9 +1205,9 @@ Create the team before publishing its DAG bundle. Each team receives a
 
 ```sh
 export AIRFLOW__CORE__MULTI_TEAM=True
-airflow-ts teams create analytics
-airflow-ts pools set warehouse 4 "Analytics warehouse" --team-name analytics
-airflow-ts dag-processor ./dags --bundle-name analytics-dags --team-name analytics
+airflow teams create analytics
+airflow pools set warehouse 4 "Analytics warehouse" --team-name analytics
+airflow dag-processor ./dags --bundle-name analytics-dags --team-name analytics
 ```
 
 Tasks in the bundle use the team's default pool when their task, group, and
@@ -1275,10 +1275,10 @@ Assign variables and connections to a team with the CLI or the API's
 `team_name` field. Keys and connection IDs remain unique across the deployment.
 
 ```sh
-airflow-ts variables set region eu-central-1 --team-name analytics
-airflow-ts connections add warehouse --conn-type postgres --team-name analytics
-airflow-ts variables get region --team-name analytics
-airflow-ts connections get warehouse --team-name analytics
+airflow variables set region eu-central-1 --team-name analytics
+airflow connections add warehouse --conn-type postgres --team-name analytics
+airflow variables get region --team-name analytics
+airflow connections get warehouse --team-name analytics
 ```
 
 Tasks read resources owned by their bundle's team and global resources. A task
@@ -1344,8 +1344,8 @@ global DAGs and asset watchers. Each team triggerer handles its team's deferred
 tasks and async deadline callbacks.
 
 ```sh
-airflow-ts triggerer --team-name analytics --capacity 100
-airflow-ts triggerer --capacity 100
+airflow triggerer --team-name analytics --capacity 100
+airflow triggerer --capacity 100
 ```
 
 Use `--queues q1,q2` to select task queues. Queue and team selection apply
@@ -1663,8 +1663,8 @@ their polling to the standalone processes. Each standalone triggerer uses its
 own `--capacity` setting.
 
 ```sh
-airflow-ts scheduler --triggerer-mode external
-airflow-ts triggerer --capacity 100 --poll-interval 1000 --lease-duration 30000 --bundle-cache-dir ./triggerer-bundles
+airflow scheduler --triggerer-mode external
+airflow triggerer --capacity 100 --poll-interval 1000 --lease-duration 30000 --bundle-cache-dir ./triggerer-bundles
 ```
 
 `TriggererService` is also exported for deployments that manage service
@@ -2625,6 +2625,8 @@ the scheduler stores DAG versions and resumes them after restart.
 
 ## Command line
 
+The installed command is `airflow`. Its aliases are `airflow-ts` and `airflow-typescript`.
+
 Build a DAG module to JavaScript, then run its exported DAG:
 
 ```sh
@@ -2632,7 +2634,7 @@ npm run build
 node dist/cli.js run ./examples/orders.mjs --parallelism 4
 ```
 
-The `airflow-ts` executable is available when the package is installed. It
+The `airflow` executable is available when the package is installed. It
 accepts `--dag-id`, `--parallelism`, `--run-id`, and `--database` options.
 The default metadata database is `./airflow.db`. PostgreSQL is selected with a
 `postgresql://` or `postgres://` URL, and `AIRFLOW_TS_DATABASE_URL` sets the
@@ -2646,12 +2648,12 @@ you explicitly need a sensitive value. Provider and plugin commands read the
 same `--provider-config` module used by the API server.
 
 ```sh
-airflow-ts config list --section core --show-values
-airflow-ts config get-value core default_timezone
-airflow-ts providers list --provider-config ./providers.js
-airflow-ts providers get airflow-provider-example --full --provider-config ./providers.js
-airflow-ts plugins --provider-config ./providers.js
-airflow-ts plugins import-errors --provider-config ./providers.js
+airflow config list --section core --show-values
+airflow config get-value core default_timezone
+airflow providers list --provider-config ./providers.js
+airflow providers get airflow-provider-example --full --provider-config ./providers.js
+airflow plugins --provider-config ./providers.js
+airflow plugins import-errors --provider-config ./providers.js
 ```
 
 ### Manage the metadata database
@@ -2661,10 +2663,10 @@ API server, and DAG processor also apply migrations during initialization.
 Use the check commands for connection and migration readiness checks.
 
 ```sh
-airflow-ts db check --retry 3 --retry-delay 1
-airflow-ts db check-migrations --migration-wait-timeout 60
-airflow-ts db check-migrations --migration-wait-timeout 0 --output json
-airflow-ts db migrate --database postgresql://airflow@localhost/airflow
+airflow db check --retry 3 --retry-delay 1
+airflow db check-migrations --migration-wait-timeout 60
+airflow db check-migrations --migration-wait-timeout 0 --output json
+airflow db migrate --database postgresql://airflow@localhost/airflow
 ```
 
 The checks inspect the existing database. SQLite checks open the database
@@ -2681,20 +2683,20 @@ The `dags` commands use the same metadata database as the scheduler and API.
 Use `--help` after a command to see its options.
 
 ```sh
-airflow-ts dags list --columns dag_id,owners,is_paused --output table
-airflow-ts dags details orders --output json
-airflow-ts dags show orders --save orders.dot
-airflow-ts dags show-dependencies --save dependencies.svg
-airflow-ts dags trigger orders --logical-date 2026-12-16T00:00:00Z --run-id regional_orders --conf '{"region":"eu"}'
-airflow-ts dags list-runs orders --state queued --output json
-airflow-ts dags state orders regional_orders
-airflow-ts dags clear orders --run-id regional_orders --dry-run
-airflow-ts dags reserialize --bundle-name dags-folder --wait --timeout 120
-airflow-ts dags pause orders
-airflow-ts dags unpause orders
-airflow-ts dags next-execution orders --num-executions 3 --table
-airflow-ts dags list-import-errors --output yaml
-airflow-ts dags list-jobs --state success --output json
+airflow dags list --columns dag_id,owners,is_paused --output table
+airflow dags details orders --output json
+airflow dags show orders --save orders.dot
+airflow dags show-dependencies --save dependencies.svg
+airflow dags trigger orders --logical-date 2026-12-16T00:00:00Z --run-id regional_orders --conf '{"region":"eu"}'
+airflow dags list-runs orders --state queued --output json
+airflow dags state orders regional_orders
+airflow dags clear orders --run-id regional_orders --dry-run
+airflow dags reserialize --bundle-name dags-folder --wait --timeout 120
+airflow dags pause orders
+airflow dags unpause orders
+airflow dags next-execution orders --num-executions 3 --table
+airflow dags list-import-errors --output yaml
+airflow dags list-jobs --state success --output json
 ```
 
 `list`, `list-runs`, `list-import-errors`, and `list-jobs` accept `--limit` and
@@ -2709,7 +2711,7 @@ For a bulk scheduling change, pass a regular expression and confirm the selected
 DAGs. Add `--yes` for a noninteractive invocation.
 
 ```sh
-airflow-ts dags pause '^daily_' --treat-dag-id-as-regex --yes
+airflow dags pause '^daily_' --treat-dag-id-as-regex --yes
 ```
 
 `next-execution` prints logical dates by default. Use `--field` to select
@@ -2740,13 +2742,13 @@ The `tasks` commands inspect and clear instances in the metadata database.
 Run IDs and ISO logical dates can both identify a DAG run.
 
 ```sh
-airflow-ts tasks list orders
-airflow-ts tasks state orders load regional_orders --map-index 2
-airflow-ts tasks states-for-dag-run orders regional_orders --output json
-airflow-ts tasks failed-deps orders load regional_orders --map-index 2
-airflow-ts tasks render orders load regional_orders --map-index 2
-airflow-ts tasks clear orders --task-regex '^load$' --start-date 2026-12-01 --only-failed --dry-run
-airflow-ts tasks clear '^daily_' --dag-regex --downstream --keep-task-state --yes
+airflow tasks list orders
+airflow tasks state orders load regional_orders --map-index 2
+airflow tasks states-for-dag-run orders regional_orders --output json
+airflow tasks failed-deps orders load regional_orders --map-index 2
+airflow tasks render orders load regional_orders --map-index 2
+airflow tasks clear orders --task-regex '^load$' --start-date 2026-12-01 --only-failed --dry-run
+airflow tasks clear '^daily_' --dag-regex --downstream --keep-task-state --yes
 ```
 
 Use `--region-id` and `--region-index` to select a loop iteration. `render`
@@ -2767,9 +2769,9 @@ List active assets, inspect their references and watchers, or queue the DAG that
 produces an asset. Asset details mask sensitive extra fields.
 
 ```sh
-airflow-ts assets list --columns id,name,uri --output json
-airflow-ts assets details --uri warehouse://orders
-airflow-ts assets materialize --uri warehouse://orders --conf '{"source":"cli"}'
+airflow assets list --columns id,name,uri --output json
+airflow assets details --uri warehouse://orders
+airflow assets materialize --uri warehouse://orders --conf '{"source":"cli"}'
 ```
 
 Select an asset by ID, name, or URI. Materialization accepts a logical date,
@@ -2785,14 +2787,14 @@ Use `-1` for an unlimited pool. Deletion preserves the default pool and pools
 with active tasks.
 
 ```sh
-airflow-ts pools list --output json
-airflow-ts pools set warehouse 4 "Warehouse concurrency" --include-deferred
-airflow-ts pools export pools.json
-airflow-ts pools import pools.json
-airflow-ts pools delete warehouse --yes
+airflow pools list --output json
+airflow pools set warehouse 4 "Warehouse concurrency" --include-deferred
+airflow pools export pools.json
+airflow pools import pools.json
+airflow pools delete warehouse --yes
 ```
 
-For team-scoped pools, create a team with `airflow-ts teams create NAME` and
+For team-scoped pools, create a team with `airflow teams create NAME` and
 set `--team-name NAME` on `pools set`. Use `teams list --output json` to
 inspect teams. Pool imports and exports include `team_name`.
 
@@ -2801,13 +2803,13 @@ and add `--hide-sensitive` to mask sensitive names and nested fields. A single `
 override first, then the metadata store. Use `--json` for structured values.
 
 ```sh
-airflow-ts variables set region eu-central-1 --description "Deployment region"
-airflow-ts variables set settings '{"batch_size": 100}' --json
-airflow-ts variables get settings --json
-airflow-ts variables list --show-values --hide-sensitive
-airflow-ts variables export variables.json --include-secrets
-airflow-ts variables import variables.json --action-on-existing-key skip
-airflow-ts variables delete region --yes
+airflow variables set region eu-central-1 --description "Deployment region"
+airflow variables set settings '{"batch_size": 100}' --json
+airflow variables get settings --json
+airflow variables list --show-values --hide-sensitive
+airflow variables export variables.json --include-secrets
+airflow variables import variables.json --action-on-existing-key skip
+airflow variables delete region --yes
 ```
 
 Variable imports accept JSON, YAML, and environment files. Choose `overwrite`,
@@ -2824,14 +2826,14 @@ connection details and `--include-secrets` to reveal passwords and extras.
 added from fields, a URI, or JSON.
 
 ```sh
-airflow-ts connections list --show-values
-airflow-ts connections add warehouse --conn-type postgres --conn-host database.example --conn-port 5432
-airflow-ts connections add warehouse_from_json --conn-json -
-airflow-ts connections export connections.json --include-secrets
-airflow-ts connections import connections.json --overwrite
-airflow-ts connections create-default-connections --provider-config ./providers.js
-airflow-ts connections test warehouse
-airflow-ts connections delete warehouse --yes
+airflow connections list --show-values
+airflow connections add warehouse --conn-type postgres --conn-host database.example --conn-port 5432
+airflow connections add warehouse_from_json --conn-json -
+airflow connections export connections.json --include-secrets
+airflow connections import connections.json --overwrite
+airflow connections create-default-connections --provider-config ./providers.js
+airflow connections test warehouse
+airflow connections delete warehouse --yes
 ```
 
 Imports and exports support JSON, YAML, and environment files. Use
@@ -3059,7 +3061,7 @@ const scheduler = new SchedulerService({
 });
 ```
 
-Start matching workers with `airflow-ts worker --executor WarehouseExecutor
+Start matching workers with `airflow worker --executor WarehouseExecutor
 --queue warehouse`. Task instances and remote workloads retain the selected
 executor name, and workers claim only workloads assigned to their executor and
 queue.
@@ -3503,14 +3505,14 @@ The CLI can preview eligible runs and manage the backfill lifecycle using the
 same metadata store as the scheduler.
 
 ```sh
-airflow-ts backfill create --dag-id daily-orders --from-date 2026-01-01 --to-date 2026-01-07 --dry-run
-airflow-ts backfill create --dag-id daily-orders --from-date 2026-01-01 --to-date 2026-01-07 --max-active-runs 3
-airflow-ts backfill list daily-orders --output json
-airflow-ts backfill get 1
-airflow-ts backfill list-runs 1 --limit 20
-airflow-ts backfill pause 1
-airflow-ts backfill unpause 1
-airflow-ts backfill cancel 1 --yes
+airflow backfill create --dag-id daily-orders --from-date 2026-01-01 --to-date 2026-01-07 --dry-run
+airflow backfill create --dag-id daily-orders --from-date 2026-01-01 --to-date 2026-01-07 --max-active-runs 3
+airflow backfill list daily-orders --output json
+airflow backfill get 1
+airflow backfill list-runs 1 --limit 20
+airflow backfill pause 1
+airflow backfill unpause 1
+airflow backfill cancel 1 --yes
 ```
 
 Dates without an offset use the DAG timezone. Use `--dag-run-conf-file FILE`
@@ -3634,7 +3636,7 @@ AIRFLOW_TS_OTEL_ON=true \
 OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf \
 OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 \
 OTEL_SERVICE_NAME=airflow-scheduler \
-airflow-ts scheduler ./dags
+airflow scheduler ./dags
 ```
 
 `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` overrides the metrics endpoint; provide

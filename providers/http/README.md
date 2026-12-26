@@ -59,7 +59,7 @@ import { httpConnectionProvider } from 'airflow-typescript-provider-http';
 export const connectionProviders = [httpConnectionProvider];
 ```
 
-Start the API server with `airflow-ts api-server --provider-config
+Start the API server with `airflow api-server --provider-config
 ./airflow-provider-config.js` to load the declaration.
 
 ## YAML DAGs

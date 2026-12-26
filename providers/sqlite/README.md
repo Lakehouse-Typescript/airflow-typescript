@@ -55,4 +55,4 @@ import { sqliteConnectionProvider } from 'airflow-typescript-provider-sqlite';
 export const connectionProviders = [sqliteConnectionProvider];
 ```
 
-Load this module with `airflow-ts api-server --provider-config ./provider-config.js`.
+Load this module with `airflow api-server --provider-config ./provider-config.js`.

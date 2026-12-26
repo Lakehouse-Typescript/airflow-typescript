@@ -1,3 +1,4 @@
+import { cliName } from './cli-name.js';
 import { loadAirflowPluginsFromConfig } from './airflow-plugin.js';
 import { getConfiguredDagBundles } from './dag-bundle-config.js';
 import { getAirflowConfigBoolean } from './config.js';
@@ -60,15 +61,15 @@ export async function runAdminCli(kind: 'pools' | 'variables' | 'teams', argumen
   const commands = kind === 'pools' ? poolCommands : kind === 'teams' ? teamCommands : variableCommands;
   const [command, ...rest] = arguments_;
   if (command === undefined || command === '--help' || command === '-h') {
-    console.log('Usage: airflow-ts ' + kind + ' <command> [options]');
-    for (const spec of Object.values(commands)) console.log('  airflow-ts ' + kind + ' ' + spec.usage);
+    console.log(`Usage: ${cliName} ` + kind + ' <command> [options]');
+    for (const spec of Object.values(commands)) console.log(`  ${cliName} ` + kind + ' ' + spec.usage);
     console.log('All commands accept --database URL and --provider-config MODULE.');
     return;
   }
   if (!Object.hasOwn(commands, command)) throw new Error('Unknown ' + kind + ' command "' + command + '".');
   const spec = commands[command]!;
   if (rest.includes('--help') || rest.includes('-h')) {
-    console.log('Usage: airflow-ts ' + kind + ' ' + spec.usage + ' [--database URL] [--provider-config MODULE]');
+    console.log(`Usage: ${cliName} ` + kind + ' ' + spec.usage + ' [--database URL] [--provider-config MODULE]');
     return;
   }
   const { options, positional } = parseAdminOptions(rest, spec);

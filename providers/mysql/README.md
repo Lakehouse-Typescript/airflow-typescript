@@ -65,5 +65,5 @@ import { mysqlConnectionProvider } from 'airflow-typescript-provider-mysql';
 export const connectionProviders = [mysqlConnectionProvider];
 ```
 
-Start the API server with `airflow-ts api-server --provider-config
+Start the API server with `airflow api-server --provider-config
 ./airflow-provider-config.js` to load the declaration.

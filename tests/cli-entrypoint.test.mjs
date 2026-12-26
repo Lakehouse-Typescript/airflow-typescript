@@ -115,7 +115,7 @@ test('CLI dispatches commands, executes DAGs and reports invalid options', { tim
       export const two = new DAG({ dagId: 'two', tasks: [task('work', () => { throw Error('failed'); })] });`);
     await writeFile(empty, 'export const value = 1;');
     await writeFile(invalidConfig, 'export const connectionProviders = 1;');
-    assert.match((await run(['--help'], env)).stdout, /airflow-ts run/);
+    assert.match((await run(['--help'], env)).stdout, /airflow run/);
     const success = await run(['run', file, '--run-id', 'run', '--database', db], env);
     assert.equal(success.code, 0, success.stderr);
     assert.match(success.stdout, /DAG sample run run: success/);
@@ -185,4 +185,13 @@ test('CLI starts and stops local services', { timeout: 120_000 }, async () => {
     await service(['triggerer', '--database', db, '--capacity', '2'], 'Triggerer started', env);
     await service(['worker', '--token', 'test', '--api-url', 'http://127.0.0.1:1'], 'Task worker', env);
   } finally { await makeWritable(directory); await rm(directory, { recursive: true, force: true }); }
+});
+
+test('service help is available before reading a DAG or connecting to a database', async () => {
+  for (const command of ['scheduler', 'worker', 'run', 'state-store', 'dag-processor', 'api-server']) {
+    const result = await run([command, command === 'run' ? '-h' : '--help']);
+    assert.equal(result.code, 0, result.stderr);
+    assert.equal(result.stderr, '');
+    assert.ok(result.stdout.startsWith(`Usage: airflow ${command} `));
+  }
 });

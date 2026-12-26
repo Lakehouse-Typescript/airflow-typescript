@@ -1,3 +1,4 @@
+import { cliName } from './cli-name.js';
 import { stderr } from 'node:process';
 import { collectPages, commaList, confirmAction, dateOption, integerOption, matchRegularExpression, printRows, requireArguments, resolveDagRunIdentifier, validateColumns } from './cli-common.js';
 import type { Output, Row } from './cli-common.js';
@@ -83,7 +84,7 @@ export async function runDagCli(arguments_: readonly string[]): Promise<void> {
   if (!Object.hasOwn(commands, command)) throw new Error('Unknown dags command "' + command + '".');
   const specification = commands[command]!;
   if (rest.includes('--help') || rest.includes('-h')) {
-    console.log('Usage: airflow-ts dags ' + specification.usage + ' [--output table|json|yaml|plain] [--database URL] [--provider-config MODULE]');
+    console.log(`Usage: ${cliName} dags ` + specification.usage + ' [--output table|json|yaml|plain] [--database URL] [--provider-config MODULE]');
     return;
   }
   const { options, positional } = parseDagOptions(rest, specification.values, specification.flags, command);
@@ -480,7 +481,7 @@ function parseDagOptions(
 }
 
 function printDagUsage(): void {
-  console.log('Usage: airflow-ts dags <command> [options]');
-  for (const specification of Object.values(commands)) console.log('  airflow-ts dags ' + specification.usage);
+  console.log(`Usage: ${cliName} dags <command> [options]`);
+  for (const specification of Object.values(commands)) console.log(`  ${cliName} dags ` + specification.usage);
   console.log('All commands accept --database URL, --provider-config MODULE, and --output table|json|yaml|plain.');
 }

@@ -1,3 +1,4 @@
+import { cliName } from './cli-name.js';
 import { inspect } from 'node:util';
 import { stderr } from 'node:process';
 import { loadAirflowPluginsFromConfig } from './airflow-plugin.js';
@@ -38,15 +39,15 @@ const aliases: Readonly<Record<string, string>> = {
 export async function runTaskCli(arguments_: readonly string[]): Promise<void> {
   const [command, ...rest] = arguments_;
   if (command === undefined || command === '--help' || command === '-h') {
-    console.log('Usage: airflow-ts tasks <command> [options]');
-    for (const specification of Object.values(commands)) console.log('  airflow-ts tasks ' + specification.usage);
+    console.log(`Usage: ${cliName} tasks <command> [options]`);
+    for (const specification of Object.values(commands)) console.log(`  ${cliName} tasks ` + specification.usage);
     console.log('All commands accept --database URL, --provider-config MODULE, --bundle-name NAME, and --output table|json|yaml|plain.');
     return;
   }
   if (!Object.hasOwn(commands, command)) throw new Error('Unknown tasks command "' + command + '".');
   const specification = commands[command]!;
   if (rest.includes('--help') || rest.includes('-h')) {
-    console.log('Usage: airflow-ts tasks ' + specification.usage + ' [--bundle-name NAME] [--output table|json|yaml|plain] [--database URL] [--provider-config MODULE]');
+    console.log(`Usage: ${cliName} tasks ` + specification.usage + ' [--bundle-name NAME] [--output table|json|yaml|plain] [--database URL] [--provider-config MODULE]');
     return;
   }
   const { options, positional, bundleNames } = parseTaskOptions(rest, specification.values, specification.flags);

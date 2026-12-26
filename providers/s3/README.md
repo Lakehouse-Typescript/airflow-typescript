@@ -64,5 +64,5 @@ import { s3ConnectionProvider } from 'airflow-typescript-provider-s3';
 export const connectionProviders = [s3ConnectionProvider];
 ```
 
-Start the API server with `airflow-ts api-server --provider-config
+Start the API server with `airflow api-server --provider-config
 ./airflow-provider-config.js` to load the declaration.

@@ -1,3 +1,4 @@
+import { cliName } from './cli-name.js';
 import { stringify as stringifyYaml } from 'yaml';
 import { adminFileFormat, isAdminObject, readAdminFile, writeAdminJson, writeAdminText } from './admin-cli-files.js';
 import type { AdminFileFormat } from './admin-cli-files.js';
@@ -45,15 +46,15 @@ interface DisplayConnection {
 export async function runConnectionCli(arguments_: readonly string[]): Promise<void> {
   const [command, ...rest] = arguments_;
   if (command === undefined || command === '--help' || command === '-h') {
-    console.log('Usage: airflow-ts connections <command> [options]');
-    for (const spec of Object.values(commands)) console.log('  airflow-ts connections ' + spec.usage);
+    console.log(`Usage: ${cliName} connections <command> [options]`);
+    for (const spec of Object.values(commands)) console.log(`  ${cliName} connections ` + spec.usage);
     console.log('All commands accept --database URL and --provider-config MODULE.');
     return;
   }
   if (!Object.hasOwn(commands, command)) throw new Error('Unknown connections command "' + command + '".');
   const spec = commands[command]!;
   if (rest.includes('--help') || rest.includes('-h')) {
-    console.log('Usage: airflow-ts connections ' + spec.usage + ' [--database URL] [--provider-config MODULE]');
+    console.log(`Usage: ${cliName} connections ` + spec.usage + ' [--database URL] [--provider-config MODULE]');
     return;
   }
   const { options, positional } = parseAdminOptions(rest, spec);

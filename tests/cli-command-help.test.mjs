@@ -20,7 +20,7 @@ test('individual commands display their usage before opening a database', async 
     const count = output.length;
     await run([command, '--help']);
     assert.equal(output.length, count + (run === runBackfillCli && command === 'create' ? 2 : 1));
-    assert.match(output[count], /^Usage: airflow-ts /);
+    assert.match(output[count], /^Usage: airflow /);
     if (run === runBackfillCli && command === 'create') assert.match(output.at(-1), /--dry-run/);
   }
 });
@@ -31,7 +31,7 @@ test('backfill help lists available commands without opening a database', async 
   await runBackfillCli(['--help']);
   assert.match(output[0], /backfill <command>/);
   for (const command of ['create', 'list', 'get', 'list-runs', 'pause', 'unpause', 'cancel']) {
-    assert.ok(output.some((line) => line.startsWith('  airflow-ts backfill ' + command)));
+    assert.ok(output.some((line) => line.startsWith('  airflow backfill ' + command)));
   }
   assert.match(output.at(-1), /--database URL/);
 });
