@@ -5,7 +5,12 @@ import type {
   AdminOptions,
   BaseOptions,
   Broker,
+  CallbackWithPromise,
+  ConsumeBatchOptions,
+  ConsumeOptions,
   ConsumerOptions,
+  MessagesBatch,
+  MessagesStream,
   MessageToProduce,
   ProducerOptions,
   SASLOptions,
@@ -47,6 +52,32 @@ export interface KafkaHookOptions {
   readonly connectionTimeoutMs?: number;
   readonly requestTimeoutMs?: number;
   readonly clientOptions?: Omit<Partial<BaseOptions>, 'clientId' | 'bootstrapBrokers'>;
+}
+
+type StreamOptions = ConsumeOptions<string, string, string, string>;
+type BatchOptions = ConsumeBatchOptions<string, string, string, string>;
+type Stream = MessagesStream<string, string, string, string>;
+type BatchStream = MessagesStream<string, string, string, string, MessagesBatch<string, string, string, string>>;
+
+// Platformatic restores group offsets when assigning partitions to a stream.
+// Consumer constructor options do not control the stream's starting position.
+class AirflowConsumer extends Consumer<string, string, string, string> {
+  override consume(options: BatchOptions, callback: CallbackWithPromise<BatchStream>): void;
+  override consume(options: BatchOptions): Promise<BatchStream>;
+  override consume(options: StreamOptions, callback: CallbackWithPromise<Stream>): void;
+  override consume(options: StreamOptions): Promise<Stream>;
+  override consume(
+    options: StreamOptions,
+    callback?: CallbackWithPromise<Stream> | CallbackWithPromise<BatchStream>,
+  ): Promise<Stream | BatchStream> | void {
+    const stream = {
+      ...options,
+      mode: options.mode ?? 'committed',
+      fallbackMode: options.fallbackMode ?? 'earliest',
+    };
+    if (callback) return super.consume(stream, callback as CallbackWithPromise<Stream>);
+    return super.consume(stream);
+  }
 }
 
 export class KafkaHook {
@@ -98,7 +129,7 @@ export class KafkaHook {
     validateString(groupId, 'Kafka consumer group ID');
     const connection = await this.getConnection();
     const { deserializers, ...consumerOptions } = options;
-    return new Consumer<string, string, string, string>({
+    return new AirflowConsumer({
       ...this.#createClientOptions(connection),
       groupId,
       ...consumerOptions,

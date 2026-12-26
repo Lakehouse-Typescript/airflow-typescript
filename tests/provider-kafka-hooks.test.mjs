@@ -85,3 +85,36 @@ test('Kafka validates broker, TLS, SASL and timeout settings', async (t) => {
     assert.throws(() => new KafkaHook(options));
   }
 });
+
+test('Kafka consumers resume committed offsets and honor stream overrides', async (t) => {
+  const calls = [];
+  t.mock.method(Consumer.prototype, 'consume', (options, callback) => {
+    calls.push(options);
+    if (callback) return callback(null, 'batch');
+    return Promise.resolve('stream');
+  });
+  t.mock.method(Consumer.prototype, 'close', async () => {});
+  await withConnection(connection(), async () => {
+    const hook = new KafkaHook({ kafkaConnId: 'kafka' });
+    const options = Object.freeze({ topics: ['orders'] });
+    await hook.withConsumer('workers', async (consumer) => {
+      assert.equal(await consumer.consume(options), 'stream');
+      await consumer.consume({ ...options, fallbackMode: 'latest' });
+    });
+    const consumer = await hook.createConsumer('tail');
+    try {
+      const result = await new Promise((resolve, reject) => consumer.consume(
+        { ...options, batch: true, mode: 'latest', fallbackMode: 'fail' },
+        (error, batch) => error ? reject(error) : resolve(batch),
+      ));
+      assert.equal(result, 'batch');
+    } finally {
+      await consumer.close(true);
+    }
+    assert.deepEqual(calls, [
+      { ...options, mode: 'committed', fallbackMode: 'earliest' },
+      { ...options, mode: 'committed', fallbackMode: 'latest' },
+      { ...options, batch: true, mode: 'latest', fallbackMode: 'fail' },
+    ]);
+  });
+});

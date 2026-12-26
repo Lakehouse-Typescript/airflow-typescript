@@ -39,13 +39,22 @@ await kafka.withProducer(async (producer) => await producer.send({
 ```
 
 For consumers, pass a group ID and iterate the topic stream inside the callback.
-The consumer closes when the callback exits:
+Both `createConsumer()` and `withConsumer()` resume each partition at the group's
+committed offset. A new group starts at the earliest retained message. For new
+messages only, pass `mode: 'latest'` to `consume()`. To resume existing offsets
+but skip history on new partitions, pass `fallbackMode: 'latest'`.
+
+The underlying client automatically commits fetched messages by default. For
+tasks that must finish processing before committing, disable autocommit and
+commit each successful message. Make the handler safe to retry if a task stops
+between processing and committing. The consumer closes when the callback exits:
 
 ```ts
 await kafka.withConsumer('orders-reader', async (consumer) => {
-  const messages = await consumer.consume({ topics: ['orders'] });
+  const messages = await consumer.consume({ topics: ['orders'], autocommit: false });
   for await (const message of messages) {
     await processOrder(message.value);
+    await message.commit();
     if (shouldFinishTask(message)) break;
   }
 });
