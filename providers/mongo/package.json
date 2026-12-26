@@ -1,6 +1,6 @@
 {
   "name": "airflow-typescript-provider-mongo",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Query MongoDB collections and watch change streams from airflow-typescript tasks.",
   "bugs": {
     "url": "https://github.com/Lakehouse-Typescript/airflow-typescript/issues"
