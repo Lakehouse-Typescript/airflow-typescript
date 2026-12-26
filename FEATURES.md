@@ -1,4 +1,6 @@
-# Airflow features
+# Airflow TypeScript features
+
+[Quick start](README.md#quick-start) · [airflow-typescript](README.md)
 
 ## Define workflows
 

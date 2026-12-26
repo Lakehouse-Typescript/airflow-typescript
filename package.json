@@ -16,7 +16,7 @@
     "providers/sqs",
     "providers/kafka"
   ],
-  "description": "Define, schedule, and run Airflow workflows in TypeScript with task dependencies and retries.",
+  "description": "Define Airflow DAGs in TypeScript, schedule tasks, and retry individual steps in a workflow.",
   "bugs": {
     "url": "https://github.com/Lakehouse-Typescript/airflow-typescript/issues"
   },

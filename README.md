@@ -1,10 +1,9 @@
-# airflow-typescript
+# Airflow TypeScript — Workflow orchestration
+
+Define Airflow DAGs in TypeScript, schedule tasks, and retry individual steps in a workflow. Pass values between tasks with XCom and inspect the state of each task and DAG run.
 
 Node.js 22.15.0+ · [`npm install airflow-typescript`][lh-pkg] ·
 [Ecosystem][lh-hub]
-
-Define workflows in TypeScript and run dependency-aware tasks with retries,
-task context, XCom values, and observable DAG and task states.
 
 [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/airflow-typescript/blob/main/FEATURES.md) · [Development](#development) · [Release process](RELEASING.md) · [License](LICENSE)
 
